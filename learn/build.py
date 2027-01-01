@@ -1,5 +1,8 @@
 """Small akshara-level Learn prototype. Build from the repository root."""
 import json
+from itertools import product
+from collections import defaultdict
+from fontTools.otlLib.builder import buildLigatureSubstSubtable, buildLookup
 from pathlib import Path
 import sys
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
@@ -14,18 +17,31 @@ from build_writer import BASE, Shaper
 
 OUT = HERE/'NavaLipiLearn-POC.ttf'
 profile = json.loads((ROOT/'classic.json').read_text())
-conjuncts = 'మ్మ న్న క్క ల్ల ప్ప న్ద స్క క్ర క్ష శ్ర ద్య ర్థ స్త్ర త్ర స్త ష్ణ ష్ట చ్చ శ్వ క్ష్మ'.split()
+consonants = profile['consonants']
+pairs = [a+'్'+b for a,b in product(consonants,repeat=2)]
+# Longer forms shared with the Writer 0.3 inventory, plus common loanwords.
+longer = 'స్త్ర స్క్ర క్ష్మ క్ష్య క్ష్ణ క్ష్ర జ్ఞ్య ష్ట్ర శ్ర్వ ద్ధ్య త్త్వ న్త్ర న్ద్ర ర్థ్య ర్మ్య ర్ష్ట ర్క్ష ర్గ్య ర్చ్య ర్జ్య ర్త్య ర్ద్య ర్వ్య ర్శ్య ర్ష్య ర్త్ర ర్స్వ ర్ష్ణ త్స్య త్య్ర న్న్య ద్భ్య ద్భ్ర ద్ర్య వ్య్ర స్ప్ర స్మ్య స్త్య స్వ్య ష్ట్య శ్చ్య న్ద్య ర్ష్ట్ర న్మ్ర త్స్థ ర్త్వ ద్ప్ర ల్ప్ర ష్ఠ్య త్మ్య చ్ఛ్ర ద్య్ర త్క్ర ష్క్ర త్త్ర త్ప్ర క్త్ర జ్జ్వ క్ష్మ్య శ్చ్ర స్ఫ్ర న్త్య స్క్య స్ట్ర స్ట్య స్ప్ల న్త్ర్య త్ర్య'.split()
+assert len(set(longer)) == len(longer)
+conjuncts = pairs + longer
+# Less frequent marks on joined letters seen in the five Chandam collections.
+special = 'క్కఁ గ్గుఁ చ్చుఁ జ్ఞుఁ ట్టఁ డ్కిఁ డ్లుఁ త్తఁ త్ముఁ త్రుఁ త్సఁ ద్యః న్నఁ న్నుఁ ప్పఁ ప్పుఁ య్యఁ ర్కిఁ ర్ణుఁ ర్తుఁ ర్పఁ ల్గఁ ల్లఁ వ్రాఁ స్థుఁ'.split()
 vowels = 'అఆఇఈఉఊఋఌఎఏఐఒఓఔౠౡ'
 
 
 def examples():
-    for mark, tail in [('', ''), ('ం','M')]:
+    joined = set(conjuncts)
+    special_bases = {t[:3] for t in special}
+    for mark, tail in [('', ''), ('ం','M'), ('ఁ','@M'), ('ః','@h')]:
         for v in vowels:
             yield v+mark, profile['symbols'][v]+tail
-        for c in [*profile['consonants'], *conjuncts]:
+        for c in [*consonants, *conjuncts]:
+            if mark in ('ఁ','ః') and c in joined and c not in special_bases:
+                continue
             initial = ''.join(profile['consonants'][ch] for ch in c if ch!='్')
             for sign, roman in {'':'a', **profile['signs']}.items():
-                if mark and sign=='్':
+                if mark in ('ఁ','ః') and c in joined and c+sign+mark not in special:
+                    continue
+                if mark and sign=='్' and c in joined:
                     continue
                 yield c+sign+mark, initial+roman+tail
 
@@ -41,7 +57,8 @@ def build():
     scale = 590 / latin['head'].unitsPerEm
     def add(name,pen,width):
         g = pen.glyph()
-        glyf[name] = g
+        glyf.glyphs[name] = g
+        glyf.glyphOrder.append(name)
         g.recalcBounds(glyf)
         f['hmtx'][name] = (width,g.xMin)
         return name
@@ -77,32 +94,38 @@ def build():
 
     def seq(s):
         return ' '.join(cmap[ord(ch)] for ch in s)
-    rules = {'Long':[], 'Pair':[], 'Basic':[]}
+    rules = {'Four':[], 'Long':[], 'Pair':[], 'Basic':[]}
+    buckets = defaultdict(dict)
     for index,(text,label) in enumerate(examples()):
         dest = compose(text,label,index)
         # Count internal joins only. A final virama suppresses the vowel.
-        joins = text.removesuffix('్').count('్')
-        group = ('Basic', 'Pair', 'Long')[joins]
+        joins = text.rstrip('ఁంః').removesuffix('్').count('్')
+        group = ('Basic', 'Pair', 'Long', 'Four')[joins]
         for variant in dict.fromkeys([text,text.replace('ై','ై')]):
-            rules[group].append(f'sub {seq(variant)} by {dest};')
+            if group == 'Pair':
+                buckets[variant[0]][tuple(seq(variant).split())] = dest
+            else:
+                rules[group].append(f'sub {seq(variant)} by {dest};')
+    f.setGlyphOrder(glyf.glyphOrder)
+    # Compile a placeholder for the large pair lookup. Replace it below with
+    # one extension subtable per first consonant to keep offsets under 64 KiB.
+    rules['Pair'] = [f"sub {seq('క్క')} by learn0;"]
 
     # Keep Tiro's original layout for unsupported conjuncts. Do not annotate
     # either half of a longer cluster as an isolated consonant.
     fea = ['@C = ['+seq(''.join(profile['consonants']))+'];',
            '@B = ['+seq(''.join(profile['consonants'])+vowels)+'];',
-           '@sign = ['+seq(''.join(profile['signs'])+'ౖ')+'];',
-           '@other = ['+seq('ఁః')+'];']
+           ]
     for group,lines in rules.items():
         fea += [f'lookup {group} {{', *lines, f'}} {group};']
     vir = seq('్')
     fea.append('feature ccmp {')
-    for group,count in [('Long',2),('Pair',1),('Basic',0)]:
+    for group,count in [('Four',3),('Long',2),('Pair',1),('Basic',0)]:
         prefix = (vir+' @C ')*count
         fea += [f'lookup Guard{group} {{',
                 f"ignore sub {vir} @B';",
                 f"ignore sub @B' {prefix}{vir} @C;",
-                f"ignore sub @B' {prefix}@other;",
-                f"ignore sub @B' {prefix}@sign @other;",
+
                 f"sub @B' lookup {group};", f'}} Guard{group};']
     fea.append('} ccmp;')
     scratch = TTFont()
@@ -110,6 +133,11 @@ def build():
     addOpenTypeFeaturesFromString(scratch,'\n'.join(fea))
     table = f['GSUB'].table
     extra = scratch['GSUB'].table
+    pair_index = list(rules).index('Pair')
+    assert extra.LookupList.Lookup[pair_index].LookupType==4
+    extra.LookupList.Lookup[pair_index] = buildLookup(
+        [buildLigatureSubstSubtable(sub) for sub in buckets.values()],
+        table='GSUB',extension=True)
     offset = len(table.LookupList.Lookup)
     for lookup in extra.LookupList.Lookup:
         if lookup.LookupType==6:
@@ -136,19 +164,20 @@ def build():
     names = f['name']
     names.names = [r for r in names.names if r.nameID in (13,14)]
     for i,value in {0:'Copyright 2020 The Indigo Project Authors. Copyright 2003-2022 SIL International.',
-                    1:'Nava Lipi Learn POC',2:'Regular',3:'0.020;NVAL;NavaLipiLearnPOC',
-                    4:'Nava Lipi Learn POC',5:'Version 0.020',6:'NavaLipiLearnPOC',
+                    1:'Nava Lipi Learn POC',2:'Regular',3:'0.030;NVAL;NavaLipiLearnPOC',
+                    4:'Nava Lipi Learn POC',5:'Version 0.030',6:'NavaLipiLearnPOC',
                     8:'Nava Lipi',9:'Dileep Miriyala',
                     10:'Learn prototype by Dileep Miriyala with assistance from Astra. Tiro Telugu and Gentium Plus Italic outlines.'}.items():
         names.setName(value,i,3,1,0x409)
-    f['head'].fontRevision = 0.02
+    f['head'].fontRevision = 0.03
     os2 = f['OS/2']
     os2.achVendID = 'NVAL'
-    os2.usMaxContext = max(os2.usMaxContext,8)
-    os2.sTypoAscender = f['hhea'].ascent = 1650
-    os2.sTypoDescender = f['hhea'].descent = -1080
+    os2.usMaxContext = max(os2.usMaxContext,10)
+    # Reserve enough room for deep stacked forms without scaling the hints.
+    os2.sTypoAscender = f['hhea'].ascent = 1680
+    os2.sTypoDescender = f['hhea'].descent = -1380
     os2.sTypoLineGap = f['hhea'].lineGap = 40
-    os2.usWinAscent,os2.usWinDescent = 1650,1080
+    os2.usWinAscent,os2.usWinDescent = 1680,1380
     f['hmtx']['space'] = (430,0)
     f.save(OUT)
     print(index+1,'forms',OUT.stat().st_size,'bytes')

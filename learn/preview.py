@@ -6,7 +6,7 @@ root = Path(__file__).resolve().parent
 page = '''<!doctype html>
 <html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nava Lipi Learn · Proof 02</title>
+<title>Nava Lipi Learn · Proof 03</title>
 <style>
 @font-face{font-family:Learn;src:url(data:font/ttf;base64,FONTDATA)}
 *{box-sizing:border-box}
@@ -21,23 +21,23 @@ textarea,button,select{font:inherit;color:inherit;border:1px solid #bfb9a9;backg
 textarea{width:100%;font-size:22px;line-height:1.65;padding:14px;margin:10px 0 18px}
 section{background:#103e38;color:#fffaeb;border-radius:14px;padding:20px}
 section b{color:#ffcf88}input{vertical-align:middle;accent-color:#ffcf88}
-#proof{font:38px/2.8 Learn;white-space:pre-wrap;overflow-wrap:anywhere;min-height:2.8em}
+#proof{font:38px/3.1 Learn;white-space:pre-wrap;overflow-wrap:anywhere;min-height:2.8em}
 footer,details{font-size:14px}pre{white-space:pre-wrap}summary,button,select{cursor:pointer}
 </style>
-<header><b>Nava Lipi Learn</b><small>Proof 02 · Classic RTS</small></header>
+<header><b>Nava Lipi Learn</b><small>Proof 03 · Classic RTS</small></header>
 <h1>One word, two scripts</h1>
 <p>Paste Telugu or choose a sample. Each hint belongs to the Telugu unit below it. Copying the preview keeps the original text.</p>
 <div class="row"><label for="source">Telugu text</label>
-<div><select id="sample" aria-label="Sample"><option>At home</option><option>Vowels</option><option>Vowel signs</option><option>Joined letters · క్ష్మీ</option><option>Two lines</option><option disabled value="">Samples</option></select>
+<div><select id="sample" aria-label="Sample"><option>At home</option><option>Vowels</option><option>Vowel signs</option><option>Joined letters · క్ష్మీ</option><option>Two lines</option><option>Consonant pairs</option><option>Longer clusters</option><option>Vemana</option><option disabled value="">Samples</option></select>
 <button id="clear">Clear</button></div></div>
 <textarea id="source" lang="te" rows="2" spellcheck="false"></textarea>
 <section><div class="row"><b>Learn font</b><label>Size <input id="size" type="range" min="22" max="64" value="38"> <span id="px">38 px</span></label></div>
 <div id="proof" lang="te"></div></section>
-<footer><p>This prototype covers common vowel signs and selected joined letters. Some combinations will appear without hints. The readings follow the written units, so అమ్మ shows <em>a</em> and <em>mma</em>.</p>
+<footer><p>This proof covers all 1,225 consonant pairs in the RTS table and 68 selected longer clusters. Some combinations will appear without hints. The readings follow the written units, so అమ్మ shows <em>a</em> and <em>mma</em>.</p>
 Created by Dileep Miriyala · Development assistance by Astra
 <details><summary>Font credits and licenses</summary><pre>LICENSES</pre></details></footer>
 <script>
-const samples=['లక్ష్మీ నాకు కథ చెప్పింది.', 'అ ఆ ఇ ఈ ఉ ఊ ఋ ఎ ఏ ఐ ఒ ఓ ఔ', 'క కా కి కీ కు కూ కృ కె కే కై కొ కో కౌ క్', 'క్ష క్ష్మ క్ష్మి క్ష్మీ లక్ష్మీ శ్రీలక్ష్మీ స్త్రీ విద్యార్థి', 'నమస్కారం. నా పేరు సీత.\\nనాకు తెలుగు పుస్తకం ఇష్టం.'];
+const samples=['లక్ష్మీ నాకు కథ చెప్పింది.', 'అ ఆ ఇ ఈ ఉ ఊ ఋ ఎ ఏ ఐ ఒ ఓ ఔ', 'క కా కి కీ కు కూ కృ కె కే కై కొ కో కౌ క్', 'క్ష క్ష్మ క్ష్మి క్ష్మీ లక్ష్మీ శ్రీలక్ష్మీ స్త్రీ విద్యార్థి', 'నమస్కారం. నా పేరు సీత.\\nనాకు తెలుగు పుస్తకం ఇష్టం.', 'భక్తి జ్ఞానం శక్తి శ్రద్ధ పుష్పం విద్య పక్షి మిత్రుడు అక్షరం', 'క్ష్మీ లక్ష్మీ స్త్రీ రాష్ట్రం తత్త్వం స్వాతంత్ర్యం', 'గంగిగోవు పాలు గరిటడైనను చాలు\\nవిశ్వదాభిరామ వినుర వేమ'];
 const el=id=>document.getElementById(id);
 function render(){el('proof').textContent=el('source').value}
 el('sample').onchange=()=>{el('source').value=samples[el('sample').selectedIndex];render()};
