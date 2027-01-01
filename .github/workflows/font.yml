@@ -29,7 +29,14 @@ jobs:
           node rts_test.cjs
           python package_demo.py
           git diff --exit-code -- NavaLipi*-Italic.ttf Try-Nava-Lipi.html
-          mkdir site
+          python -m pip install uharfbuzz==0.52.0
+          python writer/build_writer.py
+          python writer/test_writer.py
+          git diff --exit-code -- writer/NavaLipiWriter-Regular.ttf
+          mkdir -p site/writer
+          cp rts.js site/
+          cp writer/*.ttf writer/index.html writer/OFL.txt site/writer/
+          zip NavaLipiWriter.zip writer/NavaLipiWriter-Regular.ttf writer/OFL.txt writer/README.md
           cp Try-Nava-Lipi.html site/index.html
           cp NavaLipi*-Italic.ttf OFL.txt site/
           zip NavaLipi.zip NavaLipi*-Italic.ttf Try-Nava-Lipi.html OFL.txt README.md
@@ -38,6 +45,7 @@ jobs:
           name: NavaLipi
           path: |
             NavaLipi.zip
+            NavaLipiWriter.zip
             NavaLipi*-Italic.ttf
             OFL.txt
       - uses: actions/upload-pages-artifact@v3
@@ -74,6 +82,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" NavaLipi.zip NavaLipi*-Italic.ttf OFL.txt \
+          gh release create "$GITHUB_REF_NAME" NavaLipi.zip NavaLipiWriter.zip NavaLipi*-Italic.ttf OFL.txt \
             --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
             --title "Nava Lipi $GITHUB_REF_NAME"

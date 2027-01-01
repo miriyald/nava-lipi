@@ -16,6 +16,12 @@ Open Try-Nava-Lipi.html locally to use all three styles offline. For desktop use
 
 Easy simplifies long vowels to aa, ee and oo, merges శ and ష as sh and uses n for ం before selected consonants such as చ and ట, otherwise m. Phonetic uses vowel length marks and distinguishes ś and ṣ. These are experimental reading conventions. Neither edition predicts every spoken pronunciation.
 
+## Writer preview
+
+[Try Writer](https://miriyald.github.io/nava-lipi/writer/) · [Download Writer](https://miriyald.github.io/nava-lipi/writer/NavaLipiWriter-Regular.ttf) · [Build and limitations](writer/README.md)
+
+Select Roman RTS text and apply Nava Lipi Writer to display Telugu while retaining the original Roman text. The comparison page also offers **Copy Telugu** for Unicode output.
+
 ## Learn on the web or offline
 
 In Learn, Roman hints appear above Telugu words. Choose Classic, Easy or Phonetic to change the hints. Turn on **Hide hints**, then tap a word or focus it and press Enter to reveal just that reading. Roman only restores the original single-script view. Learn is a page feature. The three downloadable fonts remain at 0.2.

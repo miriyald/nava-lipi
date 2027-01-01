@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nava Lipi Writer · RTS to Telugu</title>
+<style>
+@font-face{font-family:Writer;src:url(NavaLipiWriter-Regular.ttf)}
+@font-face{font-family:Tiro;src:url(TiroTelugu-Regular.ttf)}
+*{box-sizing:border-box}
+body{background:#faf6ed;color:#163832;margin:auto;padding:4vh 5vw;max-width:990px;font:16px/1.5 system-ui}
+header,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+header{border-bottom:1px solid #cecbbd;padding-bottom:16px}
+b,label,small{font:bold 12px/1.5 system-ui;letter-spacing:.12em;text-transform:uppercase}
+a{color:#963a1a;text-underline-offset:3px}
+h1{font:normal clamp(34px,6vw,56px) Georgia,serif;letter-spacing:-.035em;margin:24px 0 4px}
+p{margin:0 0 20px;color:#4e625d}
+button,select{font:inherit;color:inherit;border:1px solid #bcbeb0;background:transparent;padding:6px 12px;border-radius:7px;cursor:pointer}
+button:hover,select:hover{background:#16383212}
+textarea{width:100%;margin:10px 0 14px;padding:16px;background:#fffdfa;border:1px solid #cecbbd;border-radius:10px;font:22px/1.55 Georgia,serif;color:#163832;resize:vertical}
+section{background:#103e38;color:#fffaeb;padding:20px;border-radius:12px}
+section small{color:#f8cd88}
+section button:hover{background:#ffffff19}
+#preview,#unicode{font:clamp(26px,4.3vw,38px)/1.8 Writer,Tiro,serif;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 0;min-height:1.8em}
+#unicode{font-family:Tiro,serif}
+article{padding:16px 20px;border:1px solid #cecbbd;border-radius:12px;margin:12px 0}
+#status{color:#963a1a;min-height:24px}
+footer{margin:22px 0;font-size:14px}
+.download{background:#a43c19;color:white;display:inline-block;padding:11px 16px;border-radius:8px;text-decoration:none;font-weight:600}
+@media(max-width:500px){section,article{padding:14px}button,select{font-size:14px}body{padding-top:18px}}
+</style>
+<header><b>Nava Lipi &nbsp; / &nbsp; Writer</b><a href="../">Learn &amp; Reader</a></header>
+<h1>Type in RTS, see Telugu</h1>
+<p>Writer draws Telugu over Roman letters. Compare it with the actual Telugu text below, then copy the version you need.</p>
+<div class="line"><label for="source">Roman input</label>
+<div><select id="sample" aria-label="Examples">
+<option>Greeting</option><option>Family</option><option>Joined letters</option><option>Vowels</option><option disabled value="">Examples</option>
+</select> <button id="clear">Clear</button></div></div>
+<textarea id="source" autocorrect="off" spellcheck="false" autocapitalize="none" rows="2" placeholder="Try amma, telugu or rAmuDu"></textarea>
+<section><div class="line"><small>Writer font · RTS</small><button data-copy="preview">Copy RTS</button></div>
+<div id="preview"></div></section>
+<article><div class="line"><small>Telugu Unicode</small><button data-copy="unicode">Copy Telugu</button></div>
+<div lang="te" id="unicode"></div></article>
+<div id="status" role="status"></div>
+<a class="download" href="NavaLipiWriter-Regular.ttf" download>Download Writer font</a>
+<footer>
+<p><strong>Writer 0.1 preview</strong> · Install the font, select RTS text in an OpenType editor and choose Nava Lipi Writer. Use a separate font for ordinary English. Rare long conjuncts and input split by formatting may render differently.</p>
+<p>Use <code>aa</code> or <code>A</code> for ఆ, <code>ee</code> or <code>I</code> for ఈ and <code>oo</code> or <code>U</code> for ఊ. End consonants with <code>a</code> for the inherent vowel. Try <code>k → క్</code> and <code>ka → క</code>.</p>
+Created by Dileep Miriyala · Development assistance by Astra · Based on Tiro Telugu · <a href="OFL.txt">Font license</a> · <a href="https://github.com/miriyald/nava-lipi/tree/main/writer">Source</a>
+</footer>
+<script src="../rts.js"></script>
+<script>
+const el = id => document.getElementById(id);
+const samples = ['namaskAraM! nA pEru sIta.', 'amma nAku katha cheppiMdi.', 'amma SrI strI kRshNa lakshmi vidyArthi', 'ka kA ki kI ku kU kR ke kE kai ko kO kau k'];
+const field = el('source');
+function render(){
+  el('preview').textContent = field.value;
+  el('unicode').textContent = fromRTS(field.value);
+  el('status').textContent = '';
+  for(const b of document.querySelectorAll('[data-copy]')) b.disabled = !field.value;
+}
+field.oninput = () => { el('sample').value = ''; render(); };
+el('sample').onchange = () => {field.value = samples[el('sample').selectedIndex]; render();};
+el('sample').onchange();
+el('clear').onclick = () => {field.value = ''; field.oninput(); field.focus();};
+for(const button of document.querySelectorAll('[data-copy]')){
+  button.onclick = async () => {
+    const target = el(button.dataset.copy);
+    try {
+      await navigator.clipboard.writeText(target.textContent);
+      el('status').textContent = target.id==='preview' ? 'Roman text copied.' : 'Telugu Unicode copied.';
+    } catch {
+      getSelection().selectAllChildren(target);
+      el('status').textContent = 'Text selected. Use Ctrl+C, ⌘C or your device’s Copy command.';
+    }
+  };
+}
+document.fonts.load('38px Writer').catch(()=>el('preview').replaceWith('Writer could not load. Please reload the page.'));
+</script>
+</html>
