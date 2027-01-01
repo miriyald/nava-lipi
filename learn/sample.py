@@ -31,7 +31,7 @@ def label(text):
 def learn(text,size=24):
     line(text,size,'Nava Lipi Learn POC',after=4)
 
-label('N A V A   L I P I     /     L E A R N                                     P R O O F   0 1')
+label('N A V A   L I P I     /     L E A R N                                     P R O O F   0 2')
 line('One word, two scripts',27,'Liberation Serif')
 line('The small italic letters show the Classic RTS reading of each Telugu unit.',11,after=9)
 label('01    SAME SENTENCE   /   FIRST IN TIRO TELUGU, THEN IN LEARN')
@@ -42,7 +42,7 @@ learn('అ ఆ ఇ ఈ ఉ ఊ ఋ ఎ ఏ ఐ ఒ ఓ ఔ',22)
 label('03    VOWEL SIGNS')
 learn('క కా కి కీ కు కూ కృ కె కే కై కొ కో కౌ క్',22)
 label('04    JOINED LETTERS')
-learn('శ్రీ   క్ష   స్త్రీ   క్రి   అమ్మ   విద్యార్థి',22)
+learn('శ్రీ   క్ష   క్ష్మీ   లక్ష్మీ   స్త్రీ   విద్యార్థి',22)
 label('05    TWO LINES AT 20 PT')
 learn('నమస్కారం. నా పేరు సీత.\nనాకు తెలుగు పుస్తకం ఇష్టం.',20)
 line('Created by Dileep Miriyala  ·  Development assistance by Astra',10)

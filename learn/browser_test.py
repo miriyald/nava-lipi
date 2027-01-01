@@ -11,6 +11,8 @@ with sync_playwright() as p:
     for i in range(5):
         page.select_option('#sample',index=i)
         assert page.locator('#proof').evaluate('e=>{let s=getSelection();s.selectAllChildren(e);return s.toString()}')==page.input_value('#source')
+    page.fill('#source','క్ష్మీ లక్ష్మీ శ్రీలక్ష్మీ')
+    page.locator('section').screenshot(path='/tmp/Learn-Kshmi.png')
     page.click('#clear')
     page.fill('#source','తెలుగు')
     assert page.text_content('#proof')=='తెలుగు'

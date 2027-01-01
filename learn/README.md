@@ -1,4 +1,6 @@
-# Nava Lipi Learn · Proof 01
+# Nava Lipi Learn · Proof 02
+
+Proof 02 adds క్ష్మీ and related forms. Replace the earlier POC font and restart your editor. The offline preview uses the new font automatically.
 
 Created by Dileep Miriyala with development assistance from Astra.
 

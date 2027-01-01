@@ -21,7 +21,9 @@ for i,(text,label) in enumerate(examples()):
     assert glyf[name].yMax <= font['hhea'].ascent
     assert glyf[name].yMin >= font['hhea'].descent
     labels[name]=label
-for text,expected in [('అమ్మ','a mma'),('తెలుగు','te lu gu'),('చెప్పింది','che ppiM di'),
+for text,expected in [('క్ష్మీ','kshmI'),('లక్ష్మీ','la kshmI'),('లక్ష్మి','la kshmi'),
+                      ('క్ష్మ','kshma'),('క్ష','ksha'),('శ్రీలక్ష్మీ','SrI la kshmI'),
+                      ('అమ్మ','a mma'),('తెలుగు','te lu gu'),('చెప్పింది','che ppiM di'),
                       ('విద్యార్థి','vi dyA rthi'),('నమస్కారం','na ma skA raM'),
                       ('పుస్తకం','pu sta kaM'),('స్త్రీ','strI'),('ఇష్టం','i shTaM')]:
     assert [labels[n] for n in names(text)]==expected.split(),text

@@ -6,7 +6,7 @@ root = Path(__file__).resolve().parent
 page = '''<!doctype html>
 <html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nava Lipi Learn · Proof 01</title>
+<title>Nava Lipi Learn · Proof 02</title>
 <style>
 @font-face{font-family:Learn;src:url(data:font/ttf;base64,FONTDATA)}
 *{box-sizing:border-box}
@@ -24,11 +24,11 @@ section b{color:#ffcf88}input{vertical-align:middle;accent-color:#ffcf88}
 #proof{font:38px/2.8 Learn;white-space:pre-wrap;overflow-wrap:anywhere;min-height:2.8em}
 footer,details{font-size:14px}pre{white-space:pre-wrap}summary,button,select{cursor:pointer}
 </style>
-<header><b>Nava Lipi Learn</b><small>Proof 01 · Classic RTS</small></header>
+<header><b>Nava Lipi Learn</b><small>Proof 02 · Classic RTS</small></header>
 <h1>One word, two scripts</h1>
 <p>Paste Telugu or choose a sample. Each hint belongs to the Telugu unit below it. Copying the preview keeps the original text.</p>
 <div class="row"><label for="source">Telugu text</label>
-<div><select id="sample" aria-label="Sample"><option>At home</option><option>Vowels</option><option>Vowel signs</option><option>Joined letters</option><option>Two lines</option><option disabled value="">Samples</option></select>
+<div><select id="sample" aria-label="Sample"><option>At home</option><option>Vowels</option><option>Vowel signs</option><option>Joined letters · క్ష్మీ</option><option>Two lines</option><option disabled value="">Samples</option></select>
 <button id="clear">Clear</button></div></div>
 <textarea id="source" lang="te" rows="2" spellcheck="false"></textarea>
 <section><div class="row"><b>Learn font</b><label>Size <input id="size" type="range" min="22" max="64" value="38"> <span id="px">38 px</span></label></div>
@@ -37,7 +37,7 @@ footer,details{font-size:14px}pre{white-space:pre-wrap}summary,button,select{cur
 Created by Dileep Miriyala · Development assistance by Astra
 <details><summary>Font credits and licenses</summary><pre>LICENSES</pre></details></footer>
 <script>
-const samples=['అమ్మ నాకు కథ చెప్పింది.', 'అ ఆ ఇ ఈ ఉ ఊ ఋ ఎ ఏ ఐ ఒ ఓ ఔ', 'క కా కి కీ కు కూ కృ కె కే కై కొ కో కౌ క్', 'శ్రీ క్ష స్త్రీ క్రి అమ్మ విద్యార్థి', 'నమస్కారం. నా పేరు సీత.\\nనాకు తెలుగు పుస్తకం ఇష్టం.'];
+const samples=['లక్ష్మీ నాకు కథ చెప్పింది.', 'అ ఆ ఇ ఈ ఉ ఊ ఋ ఎ ఏ ఐ ఒ ఓ ఔ', 'క కా కి కీ కు కూ కృ కె కే కై కొ కో కౌ క్', 'క్ష క్ష్మ క్ష్మి క్ష్మీ లక్ష్మీ శ్రీలక్ష్మీ స్త్రీ విద్యార్థి', 'నమస్కారం. నా పేరు సీత.\\nనాకు తెలుగు పుస్తకం ఇష్టం.'];
 const el=id=>document.getElementById(id);
 function render(){el('proof').textContent=el('source').value}
 el('sample').onchange=()=>{el('source').value=samples[el('sample').selectedIndex];render()};

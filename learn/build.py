@@ -14,7 +14,7 @@ from build_writer import BASE, Shaper
 
 OUT = HERE/'NavaLipiLearn-POC.ttf'
 profile = json.loads((ROOT/'classic.json').read_text())
-pairs = 'మ్మ న్న క్క ల్ల ప్ప న్ద స్క క్ర క్ష శ్ర ద్య ర్థ స్త్ర త్ర స్త ష్ణ ష్ట చ్చ శ్వ'.split()
+conjuncts = 'మ్మ న్న క్క ల్ల ప్ప న్ద స్క క్ర క్ష శ్ర ద్య ర్థ స్త్ర త్ర స్త ష్ణ ష్ట చ్చ శ్వ క్ష్మ'.split()
 vowels = 'అఆఇఈఉఊఋఌఎఏఐఒఓఔౠౡ'
 
 
@@ -22,7 +22,7 @@ def examples():
     for mark, tail in [('', ''), ('ం','M')]:
         for v in vowels:
             yield v+mark, profile['symbols'][v]+tail
-        for c in [*profile['consonants'], *pairs]:
+        for c in [*profile['consonants'], *conjuncts]:
             initial = ''.join(profile['consonants'][ch] for ch in c if ch!='్')
             for sign, roman in {'':'a', **profile['signs']}.items():
                 if mark and sign=='్':
@@ -80,7 +80,9 @@ def build():
     rules = {'Long':[], 'Pair':[], 'Basic':[]}
     for index,(text,label) in enumerate(examples()):
         dest = compose(text,label,index)
-        group = 'Long' if text.startswith('స్త్ర') else 'Pair' if any(text.startswith(p) for p in pairs) else 'Basic'
+        # Count internal joins only. A final virama suppresses the vowel.
+        joins = text.removesuffix('్').count('్')
+        group = ('Basic', 'Pair', 'Long')[joins]
         for variant in dict.fromkeys([text,text.replace('ై','ై')]):
             rules[group].append(f'sub {seq(variant)} by {dest};')
 
@@ -134,12 +136,12 @@ def build():
     names = f['name']
     names.names = [r for r in names.names if r.nameID in (13,14)]
     for i,value in {0:'Copyright 2020 The Indigo Project Authors. Copyright 2003-2022 SIL International.',
-                    1:'Nava Lipi Learn POC',2:'Regular',3:'0.010;NVAL;NavaLipiLearnPOC',
-                    4:'Nava Lipi Learn POC',5:'Version 0.010',6:'NavaLipiLearnPOC',
+                    1:'Nava Lipi Learn POC',2:'Regular',3:'0.020;NVAL;NavaLipiLearnPOC',
+                    4:'Nava Lipi Learn POC',5:'Version 0.020',6:'NavaLipiLearnPOC',
                     8:'Nava Lipi',9:'Dileep Miriyala',
                     10:'Learn prototype by Dileep Miriyala with assistance from Astra. Tiro Telugu and Gentium Plus Italic outlines.'}.items():
         names.setName(value,i,3,1,0x409)
-    f['head'].fontRevision = 0.01
+    f['head'].fontRevision = 0.02
     os2 = f['OS/2']
     os2.achVendID = 'NVAL'
     os2.usMaxContext = max(os2.usMaxContext,8)
