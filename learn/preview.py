@@ -1,0 +1,52 @@
+from pathlib import Path
+from base64 import b64encode
+from html import escape
+
+root = Path(__file__).resolve().parent
+page = '''<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nava Lipi Learn · Proof 01</title>
+<style>
+@font-face{font-family:Learn;src:url(data:font/ttf;base64,FONTDATA)}
+*{box-sizing:border-box}
+body{max-width:920px;padding:4vh 5vw;margin:auto;background:#faf6ed;color:#153f37;font:16px/1.5 system-ui}
+header,.row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+header{border-bottom:1px solid #ccc5b5;padding-bottom:16px}
+b,label,small{font:bold 12px system-ui;letter-spacing:.1em;text-transform:uppercase}
+small,summary{color:#973b1c}
+h1{font:normal clamp(32px,5vw,50px) Georgia,serif;letter-spacing:-.03em;margin:24px 0 0}
+p{margin:10px 0 20px}
+textarea,button,select{font:inherit;color:inherit;border:1px solid #bfb9a9;background:#fffefa;border-radius:8px;padding:8px}
+textarea{width:100%;font-size:22px;line-height:1.65;padding:14px;margin:10px 0 18px}
+section{background:#103e38;color:#fffaeb;border-radius:14px;padding:20px}
+section b{color:#ffcf88}input{vertical-align:middle;accent-color:#ffcf88}
+#proof{font:38px/2.8 Learn;white-space:pre-wrap;overflow-wrap:anywhere;min-height:2.8em}
+footer,details{font-size:14px}pre{white-space:pre-wrap}summary,button,select{cursor:pointer}
+</style>
+<header><b>Nava Lipi Learn</b><small>Proof 01 · Classic RTS</small></header>
+<h1>One word, two scripts</h1>
+<p>Paste Telugu or choose a sample. Each hint belongs to the Telugu unit below it. Copying the preview keeps the original text.</p>
+<div class="row"><label for="source">Telugu text</label>
+<div><select id="sample" aria-label="Sample"><option>At home</option><option>Vowels</option><option>Vowel signs</option><option>Joined letters</option><option>Two lines</option><option disabled value="">Samples</option></select>
+<button id="clear">Clear</button></div></div>
+<textarea id="source" lang="te" rows="2" spellcheck="false"></textarea>
+<section><div class="row"><b>Learn font</b><label>Size <input id="size" type="range" min="22" max="64" value="38"> <span id="px">38 px</span></label></div>
+<div id="proof" lang="te"></div></section>
+<footer><p>This prototype covers common vowel signs and selected joined letters. Some combinations will appear without hints. The readings follow the written units, so అమ్మ shows <em>a</em> and <em>mma</em>.</p>
+Created by Dileep Miriyala · Development assistance by Astra
+<details><summary>Font credits and licenses</summary><pre>LICENSES</pre></details></footer>
+<script>
+const samples=['అమ్మ నాకు కథ చెప్పింది.', 'అ ఆ ఇ ఈ ఉ ఊ ఋ ఎ ఏ ఐ ఒ ఓ ఔ', 'క కా కి కీ కు కూ కృ కె కే కై కొ కో కౌ క్', 'శ్రీ క్ష స్త్రీ క్రి అమ్మ విద్యార్థి', 'నమస్కారం. నా పేరు సీత.\\nనాకు తెలుగు పుస్తకం ఇష్టం.'];
+const el=id=>document.getElementById(id);
+function render(){el('proof').textContent=el('source').value}
+el('sample').onchange=()=>{el('source').value=samples[el('sample').selectedIndex];render()};
+el('source').oninput=()=>{el('sample').value='';render()};
+el('clear').onclick=()=>{el('source').value='';el('source').oninput();el('source').focus()};
+el('size').oninput=()=>{el('proof').style.fontSize=el('size').value+'px';el('px').textContent=el('size').value+' px'};
+el('sample').onchange();
+document.fonts.load('38px Learn').catch(()=>el('proof').textContent='Unable to load the Learn font.');
+</script></html>'''
+licenses = '\n'.join((root.parent/path).read_text() for path in ['OFL.txt','writer/OFL.txt'])
+data = b64encode((root/'NavaLipiLearn-POC.ttf').read_bytes()).decode()
+(root/'Try-Learn.html').write_text(page.replace('LICENSES',escape(licenses)).replace('FONTDATA',data))
