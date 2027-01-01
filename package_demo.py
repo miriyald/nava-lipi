@@ -4,6 +4,8 @@ import base64
 import html
 
 page = Path("reader.html").read_text()
+for script in ["rts.js", "learn.js"]:
+    page = page.replace(f'<script src="{script}"></script>', '<script>\n'+Path(script).read_text()+'</script>')
 for font in sorted(Path(".").glob("NavaLipi*-Italic.ttf")):
     data = base64.b64encode(font.read_bytes()).decode()
     page = page.replace(f"url({font.name})", f"url(data:font/ttf;base64,{data})")

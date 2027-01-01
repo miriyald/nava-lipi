@@ -1,4 +1,4 @@
-# Nava Lipi 0.2
+# Nava Lipi · Reader 0.3
 
 Created by **Dileep Miriyala** with development assistance from **Astra**.
 
@@ -15,6 +15,16 @@ Paste Telugu once, then switch styles. Each font uses the same Gentium Plus Ital
 Open Try-Nava-Lipi.html locally to use all three styles offline. For desktop use, install the desired TTF, restart your editor and choose Nava Lipi (Classic), Nava Lipi Easy or Nava Lipi Phonetic for the Telugu text. Switch back to a Telugu font to see the original script.
 
 Easy simplifies long vowels to aa, ee and oo, merges శ and ష as sh and uses n for ం before selected consonants such as చ and ట, otherwise m. Phonetic uses vowel length marks and distinguishes ś and ṣ. These are experimental reading conventions. Neither edition predicts every spoken pronunciation.
+
+## Learn on the web or offline
+
+In Learn, Roman hints appear above Telugu words. Choose Classic, Easy or Phonetic to change the hints. Turn on **Hide hints**, then tap a word or focus it and press Enter to reveal just that reading. Roman only restores the original single-script view. Learn is a page feature. The three downloadable fonts remain at 0.2.
+
+**RTS typing** starts off for native keyboards. Turn it on with an English keyboard and type `amma`, `telugu` or `namaskAraM`. The box holds real Telugu Unicode. Backspace revises the active RTS word. Moving the cursor ends that word. Native keyboard composition is left to the operating system.
+
+Paste inserts plain text at the cursor or replaces the selection. To transliterate pasted Roman text, select the RTS portion and use **Chandam RTS guide → Convert RTS to Telugu**. Without a selection the whole box is converted, including English words. Clear empties the box and Undo restores it. Text processing runs locally.
+
+The independent Telugu input implementation in [rts.js](rts.js) follows the [Chandam beta RTS table and input rules](https://github.com/miriyald/chandam/tree/beta/Chandam.Wasm/Client/src/transliteration). Use the on-screen switch to change keyboards. Run `node rts_test.cjs` for input checks. The offline build embeds rts.js and learn.js.
 
 ## Coverage
 

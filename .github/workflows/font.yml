@@ -26,6 +26,7 @@ jobs:
         run: |
           python build.py
           python test.py
+          node rts_test.cjs
           python package_demo.py
           git diff --exit-code -- NavaLipi*-Italic.ttf Try-Nava-Lipi.html
           mkdir site

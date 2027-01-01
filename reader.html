@@ -25,19 +25,53 @@ button:hover,select:hover{background:#eee8db}textarea{width:100%;margin:10px 0 1
 section{background:#103e38;color:#fffaeb;padding:24px;border-radius:12px}section small{color:#f8cd88}input{accent-color:#f8cd88;width:110px;vertical-align:middle}
 #output{white-space:pre-wrap;overflow-wrap:anywhere;font:italic 38px/1.55 var(--chosen,Classic);margin:14px 0}
 footer{margin-top:20px}footer p{font-size:14px;margin:8px 0}details{font-size:13px}pre{white-space:pre-wrap}
+.tools,.views,.actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tools{justify-content:space-between;margin-top:8px}
+.tools button,.views button{font-size:14px;padding:6px 11px}
+.toggle{font:600 15px system-ui;text-transform:none;letter-spacing:0;cursor:pointer}
+.toggle input{accent-color:#ae401c;width:18px;height:18px;margin:0 5px 0 0}
+#practiceBox input{accent-color:#ffcf88}
+#typing,#message,#guide{font-size:14px;margin:6px 0}
+#message,#raw{color:#a03a19;overflow-wrap:anywhere}
+#raw{font:16px monospace;min-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+textarea{margin:6px 0;display:block}
+details{margin:10px 0 16px;font-size:14px}
+summary{cursor:pointer;color:#963a1a}
+details p{margin:8px 0}
+.views button{background:#ffffff0d;color:#fffaeb;border-color:#ffffff5e}
+.views button[aria-pressed=true]{background:#f8cd88;color:#103e38}
+#guide{color:#d1e1db;margin:12px 0}
+#output.paired{font-family:'Noto Sans Telugu',sans-serif;font-style:normal;font-size:34px;line-height:1.6;word-spacing:.18em}
+.word{display:inline-block;max-width:100%;vertical-align:bottom;text-align:center;word-spacing:normal;margin-top:.2em}
+.word:before{display:block;content:attr(data-read);font:italic .8em/1.35 var(--chosen,Classic);color:#f8cd88;user-select:none}
+.practice .word{cursor:pointer;border-bottom:1px dashed #b8d6cc}
+.practice .word[aria-pressed=false]:before{visibility:hidden}
+#output:empty:after{content:"Your reading will appear here.";font:18px system-ui;color:#d1e1db}
+@media(max-width:520px){body{padding-top:16px}h1{margin-top:16px}nav select{max-width:57%}.tools button{padding:6px 8px}#output.paired{font-size:29px}}
 </style>
-<header><b><i>అ</i> Nava Lipi</b><small>Reader &nbsp; / &nbsp; 0.2</small></header>
-<h1>Read Telugu in Roman letters</h1>
-<p>Paste a Telugu passage or choose a sample. The font changes how the text looks. Copying it keeps the original Telugu.</p>
-<nav><label for="source">Telugu text</label><select id="sample" aria-label="Sample passages"><option>At home</option><option>Vowel signs</option><option>Consonant clusters</option><option>Mixed languages</option></select></nav>
-<textarea lang="te" id="source" rows="2" spellcheck="false"></textarea>
+<header><b><i>అ</i> Nava Lipi</b><small>Reader &nbsp; / &nbsp; 0.3</small></header>
+<h1>Learn to read Telugu</h1>
+<p>Type or paste a passage. Follow the Roman hints, then try reading without them.</p>
+<nav><label for="source">Telugu text</label><select id="sample" aria-label="Sample passages"><option value="0">At home</option><option value="1">Vowel signs</option><option value="2">Consonant clusters</option><option value="3">Mixed languages</option><option value="" disabled>Choose a sample</option></select></nav>
+<div class="tools"><label class="toggle"><input id="rts" type="checkbox" role="switch">RTS typing</label>
+<div class="actions"><button id="paste">Paste</button><button id="clear">Clear</button><button id="undo" hidden>Undo</button></div></div>
+<p id="typing">Use your keyboard or paste text. Turn on RTS to type Telugu with English letters.</p>
+<textarea lang="te" id="source" rows="2" spellcheck="false" autocomplete="off" autocapitalize="none" autocorrect="off" aria-describedby="typing" placeholder="Type or paste here"></textarea>
+<div id="raw"></div><div role="status" id="message"></div>
+<details><summary>Chandam RTS guide &amp; pasted RTS</summary>
+<p>Turn on RTS typing and use an English keyboard. A consonant needs a vowel. Try <code>k → క్</code>, <code>ka → క</code>, <code>kaa → కా</code>, <code>ki → కి</code> or <code>kra → క్ర</code>.</p>
+<p>Use <code>aa / A</code> for ఆ, <code>ee / I</code> for ఈ and <code>oo / U</code> for ఊ. Compare <code>ta → త</code> with <code>Ta → ట</code>. Try <code>rAmuDu</code> or <code>namaskAraM</code>.</p>
+<p>To convert pasted RTS, select a passage below the typing controls or leave it unselected to convert the whole box. English words in the selection will also change.</p>
+<button id="convert">Convert RTS to Telugu</button> · <a href="https://github.com/miriyald/chandam/tree/beta/Chandam.Wasm/Client/src/transliteration">Chandam reference</a>
+</details>
 <div class="styles" role="group" aria-label="Reading style">
 <button style="--face:Classic">Classic<span lang="te">సీత</span></button>
 <button style="--face:Easy">Easy<span lang="te">సీత</span></button>
 <button style="--face:Phonetic">Phonetic<span lang="te">సీత</span></button>
 </div>
-<section><div class="line"><small id="edition"></small><label>Size <input type="range" min="20" max="68" value="38" id="size"></label></div>
-<div id="output" lang="te"></div></section>
+<section><div class="line"><div class="views" role="group" aria-label="View"><button id="learn">Learn</button><button id="read">Roman only</button></div>
+<label class="toggle" id="practiceBox"><input type="checkbox" id="practice">Hide hints</label><label>Size <input type="range" min="20" max="68" value="38" id="size"></label></div>
+<p id="guide"></p><div id="output" lang="te"></div></section>
 <p id="hint"></p>
 <footer><b>Reading key</b><p id="key">Long vowels &nbsp; ఆ <i>ఆ</i> ఈ <i>ఈ</i> ఊ <i>ఊ</i> &nbsp; · &nbsp; Distinct sounds &nbsp; త <i>త</i> ట <i>ట</i> శ <i>శ</i> ష <i>ష</i></p>
 <p><a id="download" download>Download font</a> · <a href="https://github.com/miriyald/nava-lipi">GitHub</a></p>
@@ -46,10 +80,6 @@ footer{margin-top:20px}footer p{font-size:14px;margin:8px 0}details{font-size:13
 <script>
 const samples=['అమ్మ నాకు కథ చెప్పింది. నాకు కథలు అంటే ఇష్టం.', 'క కా కి కీ కు కూ కృ కె కే కై కొ కో కౌ క్', 'అమ్మ శ్రీ క్ష క్రి స్త్రీ విద్యార్థి కృష్ణ లక్ష్మి', 'Hello! నమస్కారం. తెలుగు ౧౨౩ ABC'];
 const el=id=>document.getElementById(id);
-el('source').oninput=()=>el('output').textContent=el('source').value;
-el('sample').onchange=()=>{el('source').value=samples[el('sample').selectedIndex];el('source').oninput()};
-el('sample').onchange();
-el('size').oninput=()=>el('output').style.fontSize=el('size').value+'px';
 const modes = [
   ['Classic','NavaLipi-Italic.ttf','RTS uses capitals for long vowels and distinct consonants. M stands for ం.'],
   ['Easy','NavaLipiEasy-Italic.ttf','Look for aa, ee and oo. A dot below ṭ or ḍ means curl your tongue back. Both శ and ష read as sh.'],
@@ -60,7 +90,7 @@ function choose(index){
   const [name,file,hint] = modes[index];
   buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
   document.body.style.setProperty('--chosen',name);
-  el('edition').textContent=name+' · Italic';
+
   el('hint').textContent=hint;
   el('download').download=file;
   el('download').href=file;
@@ -72,4 +102,6 @@ function choose(index){
 buttons.forEach((b,i)=>b.onclick=()=>choose(i));
 choose(0);
 </script>
+<script src="rts.js"></script>
+<script src="learn.js"></script>
 </html>

@@ -17,7 +17,7 @@ with sync_playwright() as p:
                            ('Easy','raamuḍu seeta ishṭam manchi'),
                            ('Phonetic','rāmuḍu sīta iṣṭaṁ maṁci')]:
         page.locator('button').filter(has_text=name).click()
-        assert page.locator('#output').evaluate('e=>getComputedStyle(e).fontFamily') == name
+        assert page.locator('.word').first.evaluate("e=>getComputedStyle(e,'::before').fontFamily") == name
         widths = page.evaluate("""([name,expected])=>{
           const c=document.createElement('canvas').getContext('2d');
           c.font='italic 38px '+name;
@@ -30,6 +30,49 @@ with sync_playwright() as p:
         filename = 'NavaLipi'+('' if name=='Classic' else name)+'-Italic.ttf'
         assert result.value.suggested_filename == filename
         assert result.value.path().read_bytes() == Path(filename).read_bytes()
+    source = page.locator('#source')
+    page.click('#clear')
+    page.check('#rts')
+    page.keyboard.type('amma telugu namaskAraM SrI manchi rAmuDu')
+    assert source.input_value() == 'అమ్మ తెలుగు నమస్కారం శ్రీ మంచి రాముడు', source.input_value()
+    page.keyboard.press('Backspace')
+    assert source.input_value().endswith('డ్')
+    page.keyboard.type('u')
+    assert page.locator("#output").evaluate("e=>{const s=getSelection();s.selectAllChildren(e);return s.toString()}") == source.input_value()
+    page.check('#practice')
+    word = page.locator('.word').first
+    assert word.evaluate("e=>getComputedStyle(e,'::before').visibility") == 'hidden'
+    word.click()
+    assert word.evaluate("e=>getComputedStyle(e,'::before').visibility") == 'visible'
+    page.click('#read')
+    assert page.locator('.word').count() == 0
+    page.click('#learn')
+    page.uncheck('#practice')
+    page.click('#clear')
+    page.uncheck('#rts')
+    page.keyboard.type('English ')
+    page.keyboard.insert_text('తెలుగు')
+    assert source.input_value() == 'English తెలుగు'
+    page.check('#rts')
+    page.evaluate("""Object.defineProperty(navigator,'clipboard',{value:{
+      readText:async()=> 'amma తెలుగు'
+    },configurable:true})""")
+    source.evaluate('e=>e.select()')
+    page.click('#paste')
+    assert source.input_value() == 'amma తెలుగు'
+    page.locator('summary').first.click()
+    source.evaluate('e=>e.setSelectionRange(0,4)')
+    page.click('#convert')
+    assert source.input_value() == 'అమ్మ తెలుగు'
+    page.click('#clear')
+    page.click('#undo')
+    assert source.input_value() == 'అమ్మ తెలుగు'
+    page.evaluate("()=>{navigator.clipboard.readText=async()=>{throw Error('blocked')}}")
+    page.click('#paste')
+    assert 'Ctrl+V' in page.inner_text('#message')
+    page.locator('summary').first.click()
+    page.select_option('#sample','0')
+    page.screenshot(path='/tmp/nava-learn.png',full_page=True)
     page.set_viewport_size({'width':375,'height':900})
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     page.screenshot(path='/tmp/nava-mobile.png',full_page=True)
