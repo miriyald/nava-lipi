@@ -2,9 +2,9 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RTS Telugu Classic · Reading desk</title>
+<title>Nava Lipi · Reading desk</title>
 <style>
-@font-face{font-family:Reader;src:url(RTSTeluguClassic-Italic.ttf);font-style:italic}
+@font-face{font-family:Reader;src:url(NavaLipi-Italic.ttf);font-style:italic}
 *{box-sizing:border-box}body{background:#faf6ed;color:#163832;margin:auto;padding:4vh 5vw;max-width:990px;font:16px/1.5 system-ui}
 header,nav,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
 header{border-bottom:1px solid #cecbbd;padding-bottom:16px}b,label,small{font:bold 12px/1.5 system-ui;letter-spacing:.13em;text-transform:uppercase}
@@ -16,7 +16,7 @@ section{background:#103e38;color:#fffaeb;padding:24px;border-radius:12px}section
 #output{white-space:pre-wrap;overflow-wrap:anywhere;font:italic 38px/1.55 Reader;margin:14px 0}
 footer{margin-top:20px}footer p{font-size:14px;margin:8px 0}details{font-size:13px}pre{white-space:pre-wrap}
 </style>
-<header><b><i>అ</i> RTS Telugu</b><small>Classic &nbsp; / &nbsp; 0.1</small></header>
+<header><b><i>అ</i> Nava Lipi</b><small>Classic &nbsp; / &nbsp; 0.1</small></header>
 <h1>Read Telugu in Roman letters</h1>
 <p>Paste a Telugu passage or choose a sample. The font changes how the text looks. Copying it keeps the original Telugu.</p>
 <nav><label for="source">Telugu text</label><select id="sample" aria-label="Sample passages"><option>At home</option><option>Vowel signs</option><option>Consonant clusters</option><option>Mixed languages</option></select></nav>
@@ -24,6 +24,8 @@ footer{margin-top:20px}footer p{font-size:14px;margin:8px 0}details{font-size:13
 <section><div class="line"><small>Classic RTS · Italic</small><label>Size <input type="range" min="20" max="68" value="38" id="size"></label></div>
 <div id="output" lang="te"></div></section>
 <footer><b>Reading key</b><p>Long vowels &nbsp; ఆ <i>A</i> ఈ <i>I</i> ఊ <i>U</i> &nbsp; · &nbsp; Distinct sounds &nbsp; త <i>ta</i> ట <i>Ta</i> శ <i>Sa</i> ష <i>sha</i></p>
+<p>Created by <strong>Dileep Miriyala</strong> · Development assistance by Astra</p>
+<p><a href="NavaLipi-Italic.ttf" download="NavaLipi-Italic.ttf">Download font</a> · <a href="https://github.com/miriyald/nava-lipi">GitHub</a></p>
 <details><summary>Typeface credits and license</summary>Derived from Gentium Plus Italic. <pre id="license"></pre></details></footer>
 <script>
 const samples=['అమ్మ నాకు కథ చెప్పింది. నాకు కథలు అంటే ఇష్టం.', 'క కా కి కీ కు కూ కృ కె కే కై కొ కో కౌ క్', 'అమ్మ శ్రీ క్ష క్రి స్త్రీ విద్యార్థి కృష్ణ లక్ష్మి', 'Hello! నమస్కారం. తెలుగు ౧౨౩ ABC'];

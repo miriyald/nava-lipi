@@ -4,7 +4,7 @@ with sync_playwright() as p:
  b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
  page=b.new_page(viewport={'width':960,'height':780})
  page.on('console',lambda msg:print(msg.text[:100]))
- page.set_content(Path("Try-RTS.html").read_text())
+ page.set_content(Path("Try-Nava-Lipi.html").read_text())
  page.evaluate("document.fonts.ready")
  page.screenshot(path='/tmp/page.png')
  for i in range(4):

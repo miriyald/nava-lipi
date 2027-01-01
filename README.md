@@ -1,8 +1,12 @@
-# RTS Telugu Classic 0.1
+# Nava Lipi 0.1
 
-Open Try-RTS.html in a modern browser. It includes the font and runs offline. Paste Telugu or select a sample. The dark panel contains the same Unicode characters. The browser uses OpenType ccmp to display their RTS readings.
+Created by **Dileep Miriyala** with development assistance from **Astra**.
 
-For desktop use, open RTSTeluguClassic-Italic.ttf and choose Install. Restart your editor, select existing Unicode Telugu text and choose RTS Telugu Classic (Italic) for the Telugu or complex-script font. Try అమ్మ → amma, తెలుగు → telugu, శ్రీ → SrI. Switch back to a normal Telugu font to see the original. Search and copy use the source characters. This reader does not convert English input into Telugu.
+[Download Nava Lipi](NavaLipi-Italic.ttf) · [Offline reader](Try-Nava-Lipi.html)
+
+Open Try-Nava-Lipi.html in a modern browser. It includes the font and runs offline. Paste Telugu or select a sample. The dark panel contains the same Unicode characters. The browser uses OpenType ccmp to display their RTS readings.
+
+For desktop use, open NavaLipi-Italic.ttf and choose Install. Restart your editor, select existing Unicode Telugu text and choose Nava Lipi (Italic) for the Telugu or complex-script font. Try అమ్మ → amma, తెలుగు → telugu, శ్రీ → SrI. Switch back to a normal Telugu font to see the original. Search and copy use the source characters. This reader does not convert English input into Telugu.
 
 ## Coverage
 
@@ -23,3 +27,7 @@ The glyph tests require Linux libharfbuzz.so.0. The optional browser_test.py use
 Gentium Plus Italic from https://github.com/google/fonts/tree/main/ofl/gentiumplus
 Copyright (c) 2003-2022 SIL International, with Reserved Font Names "Gentium" and "SIL".
 This project subsets the Latin outlines, replaces the layout rules, and adds Telugu mappings under a new name. Both fonts and the font build sources are distributed under the SIL Open Font License 1.1. Keep OFL.txt with redistributed fonts.
+
+## Builds and publishing
+
+GitHub Actions builds and tests pull requests, pushes to main and version tags. Run the Nava Lipi workflow manually on main to redeploy the [reader](https://miriyald.github.io/nava-lipi/) after choosing GitHub Actions under Settings → Pages → Source. A pushed tag such as `v0.1.0` publishes a GitHub Release with the font, license and offline bundle. Update the font and reader version before tagging a new version.

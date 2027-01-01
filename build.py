@@ -21,12 +21,14 @@ def build(profile):
     subsetter.subset(font)
     family = p["family"]
     stem = family.replace(" ", "") + "-Italic"
-    for key, value in {1:family, 2:"Italic", 3:"0.100;RTST;"+stem,
+    for key, value in {1:family, 2:"Italic", 3:"0.100;NVAL;"+stem,
                        4:family+" Italic", 5:"Version 0.100", 6:stem,
-                       8:"RTS Telugu project", 10:"Telugu Unicode reader derived from Gentium Plus Italic"}.items():
+                       8:"Nava Lipi", 9:"Dileep Miriyala",
+                       11:"https://github.com/miriyald/nava-lipi",
+                       10:"Created by Dileep Miriyala with development assistance from Astra. " "Telugu Unicode reader derived from Gentium Plus Italic"}.items():
         font["name"].setName(value, key, 3, 1, 0x409)
     font["head"].fontRevision = 0.1
-    font["OS/2"].achVendID = "RTST"
+    font["OS/2"].achVendID = "NVAL"
     font["OS/2"].usMaxContext = 2
     cmap = font.getBestCmap()
 
