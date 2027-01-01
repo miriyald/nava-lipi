@@ -1,0 +1,76 @@
+@font-face{font-family:Tiro;src:url(writer/TiroTelugu-Regular.ttf)}
+@font-face{font-family:Learn;src:url(learn/NavaLipiLearn-POC.ttf)}
+@font-face{font-family:Easy;src:url(NavaLipiEasy-Italic.ttf);font-style:italic}
+@font-face{font-family:Classic;src:url(NavaLipi-Italic.ttf);font-style:italic}
+@font-face{font-family:Phonetic;src:url(NavaLipiPhonetic-Italic.ttf);font-style:italic}
+*{box-sizing:border-box}
+body{margin:0;background:#faf6ed;color:#1c3833;font:19px/1.62 Georgia,'Liberation Serif',Tiro,serif}
+nav,main,footer{max-width:800px;margin:auto;padding:0 28px}
+nav,footer{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font:15px system-ui;padding-block:22px;border-bottom:1px solid #c8c2b4}
+nav a:first-child{font:bold 15px system-ui;letter-spacing:.12em;color:#103e38;text-decoration:none;margin-right:auto}
+footer{border-top:1px solid #cbc4b4;margin-block:36px}
+a{color:#933719;text-underline-offset:3px}
+h1,h2,h3{font-weight:normal;line-height:1.1;color:#103e38;text-wrap:balance}
+h1{font-size:clamp(36px,5.5vw,57px);letter-spacing:-.035em;margin:16px 0 18px}
+h2{font-size:1.56em;letter-spacing:-.02em;margin:1.18em 0 .48em}
+h3{font-size:1.16em;font-weight:bold;margin:1.1em 0 .35em}
+p{margin:.5em 0 .9em}
+.tag,.by,figcaption,th,.note,.label{font:14px/1.5 system-ui}
+.tag,.label,th{color:#963a1a;font-weight:650;text-transform:uppercase;letter-spacing:.1em}
+.tag{margin-top:42px}
+.by{margin-bottom:24px}
+.lead{font-size:1.17em;line-height:1.5}
+figure{margin:24px 0;break-inside:avoid}
+.example{background:#103e38;color:#fff9e9;padding:18px 24px;border-radius:12px;overflow-wrap:anywhere}
+.native,.learn,.example i{font:30px/1.75 Tiro,serif}
+.learn{font:32px/2.8 Learn,Tiro,serif}
+.example i{font:italic 31px/1.6 Easy}
+.example .label{color:#f7cf89;font-size:12px}
+figcaption,.note{color:#425d56;margin-top:10px}
+code,pre{font:.88em/1.6 'Liberation Mono',monospace;color:#78311b}
+pre{padding:12px 16px;background:#eee9dd;white-space:pre-wrap;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;text-align:left;font:16px/1.48 system-ui;margin:16px 0}
+th,td{border-bottom:1px solid #c8c2b4;padding:.48em .26em;vertical-align:top}
+th{font-size:12px}
+td[lang=te],span[lang=te]{font-family:Tiro;font-weight:400}
+ol{padding-left:1.4em}
+li{margin-bottom:.65em}
+.paper{font-size:18px}
+.paper section+section,.blog section+section{border-top:1px solid #c8c2b4;margin-top:2em;padding-top:.4em}
+.refs{font-size:.92em}
+@media(max-width:550px){nav,main,footer{padding-inline:18px}nav{gap:12px;font-size:14px}nav a:first-child{flex-basis:100%}body,.paper{font-size:17px}.example{padding:14px}.learn,.native,.example i{font-size:25px}table{font-size:14px}th{font-size:10px;letter-spacing:0}td,th{overflow-wrap:anywhere}}
+@page{size:A4;margin:19mm 20mm 20mm}
+@media print{
+body,.paper{background:white;font-size:11.5pt;line-height:1.42;print-color-adjust:exact}
+main{margin:0;padding:0;max-width:none}
+nav,footer,.web{display:none}
+.tag{margin:0 0 10pt}
+.tag,.by,.note,figcaption{font-size:9pt}
+h1{font-size:27pt;line-height:1.06;margin:8pt 0}
+h2{font-size:17pt;margin:12pt 0 5pt}
+h3{font-size:13pt;margin:10pt 0 4pt}
+p{margin:4pt 0 7pt}
+.by{margin-bottom:13pt}
+figure,table{margin:9pt 0}
+.example{padding:9pt 14pt}
+.learn,.native,.example i{font-size:19pt}
+.example .label{font-size:8pt}
+table{font-size:9.7pt;line-height:1.35}
+th{font-size:8pt}
+.paper section+section,.blog section+section{break-before:page;margin:0;padding:0;border:none}
+section>:first-child{margin-top:0}
+pre{font-size:9.5pt}
+li{margin-bottom:5pt}
+a{color:#78311b;text-decoration:none}
+}
+button{font:15px system-ui;border:1px solid #a49d89;border-radius:20px;padding:7px 15px;background:transparent;color:inherit;cursor:pointer;margin:0 4px 8px 0}
+button[aria-pressed=true]{background:#103e38;color:white}
+.example .easy{font:italic 30px/2.8 Easy,serif}
+#sentence{line-height:2.8;min-height:90px}
+@media(max-width:550px){#sentence{font-size:23px}}
+@media print{#sentence{min-height:auto;font-size:21pt}}
+pre{font-family:'Liberation Mono',Tiro,monospace}
+.refs{columns:2;column-gap:2.6em}
+.refs li{break-inside:avoid}
+@media(max-width:550px){.refs{columns:1}}
+@media print{.refs{font-size:10pt;line-height:1.32}}

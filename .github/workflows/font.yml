@@ -34,7 +34,18 @@ jobs:
           python writer/build_writer.py
           python writer/test_writer.py
           git diff --exit-code -- writer/NavaLipiWriter-Regular.ttf
+          python learn/build.py
+          python learn/test_learn.py
+          python learn/preview.py --site
+          git diff --exit-code -- learn/NavaLipiLearn-POC.ttf learn/Try-Learn.html
           mkdir -p site/writer
+          cp learn/*.ttf learn/Try-Learn.html learn/Learn-Sample.* site/learn/
+          cp OFL.txt site/learn/Gentium-OFL.txt
+          cp writer/OFL.txt site/learn/Tiro-OFL.txt
+          zip -j NavaLipiLearn.zip site/learn/*.{ttf,docx,pdf,txt} learn/Try-Learn.html learn/README.md
+          cp NavaLipiLearn.zip site/learn/
+          cp -r articles/blog articles/paper articles/publication.css site/
+          cp articles/compare.py site/paper/
           cp rts.js site/
           cp writer/*.ttf writer/index.html writer/mixed.js writer/OFL.txt site/writer/
           zip NavaLipiWriter.zip writer/NavaLipiWriter-Regular.ttf writer/OFL.txt writer/README.md
@@ -47,6 +58,7 @@ jobs:
           path: |
             NavaLipi.zip
             NavaLipiWriter.zip
+            NavaLipiLearn.zip
             NavaLipi*-Italic.ttf
             OFL.txt
       - uses: actions/upload-pages-artifact@v3
@@ -83,6 +95,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" NavaLipi.zip NavaLipiWriter.zip NavaLipi*-Italic.ttf OFL.txt \
+          gh release create "$GITHUB_REF_NAME" NavaLipi.zip NavaLipiWriter.zip NavaLipiLearn.zip NavaLipi*-Italic.ttf OFL.txt \
             --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
             --title "Nava Lipi $GITHUB_REF_NAME"

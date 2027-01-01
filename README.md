@@ -2,6 +2,8 @@
 
 Created by **Dileep Miriyala** with development assistance from **Astra**.
 
+[Learn dual-script font](https://miriyald.github.io/nava-lipi/learn/) · [Blog post](https://miriyald.github.io/nava-lipi/blog/) · [Technical preprint](https://miriyald.github.io/nava-lipi/paper/)
+
 [Try the live reader](https://miriyald.github.io/nava-lipi/) · [Download the offline reader](https://raw.githubusercontent.com/miriyald/nava-lipi/main/Try-Nava-Lipi.html)
 
 Paste Telugu once, then switch styles. Each font uses the same Gentium Plus Italic letterforms. The original Unicode stays intact for search and copying.

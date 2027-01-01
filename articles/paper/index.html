@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roman reading aids for Telugu Unicode text with OpenType · Nava Lipi</title>
+<link rel="stylesheet" href="../publication.css"></head>
+<body class="paper">
+<nav><a href="../">NAVA LIPI</a><a href="../blog/">Story</a><a href="../learn/">Try Learn</a><a href="Nava-Lipi-Paper.pdf">Download PDF</a></nav>
+<main><section>
+<div class="tag">Technical preprint · Learn Proof 03 · Version 1</div>
+<h1>Roman reading aids for Telugu Unicode text with OpenType</h1>
+<div class="by">Dileep Miriyala · Nava Lipi project · <a href="https://github.com/miriyald/nava-lipi">Source repository</a></div>
+<h2>Abstract</h2>
+<p>Telugu speakers who read Latin script may need help decoding existing Telugu documents. We describe Nava Lipi, a family of fonts that preserves the source character sequence while displaying Roman transliteration alone or above the Telugu forms. We investigate how an expanded inventory of conjuncts affects annotation coverage and font size. We replayed three builds of the dual-script font on 4,184 distinct Telugu-block strings from five Chandam source files. Exact agreement with an orthographic reference increased from 2,822 to 4,184 strings as the font grew from 787,644 to 5,238,840 bytes. These results measure reconstruction of labels on development material. Reading accuracy, comprehension and transfer to unaided Telugu remain open questions.</p>
+<p class="note"><strong>Keywords</strong> Telugu, transliteration, OpenType, Indic shaping, reading aids, type design</p>
+<h2>1 &nbsp; A single source for multiple readers</h2>
+<p>Consider a teacher sharing a Telugu poem with three readers. One recognizes the words by ear, one is learning conjuncts, and one reads the script fluently. Parallel transcriptions give the teacher multiple strings to maintain. An alternative is to let typography control how much of the spelling each reader sees. The document retains Telugu for editing and search. One can remove the aid by changing the font.</p>
+<figure><div class="example"><div class="label">Figure 1 · Learn, rendered from Telugu text</div><div class="learn" lang="te">అమ్మ నాకు కథ చెప్పింది.</div></div>
+<figcaption>Classic labels read <em>amma nAku katha cheppiMdi.</em> In <span lang="te">అమ్మ</span> the graphic units carry <em>a</em> and <em>mma</em>. Their boundary follows the writing system and need not coincide with a spoken syllable boundary.</figcaption></figure>
+<p>We ask two engineering questions. Can one rendering preserve the association of a Roman label with a multi-character Telugu unit through line wrapping? What does wider coverage cost in a font that precomputes these associations? We examine the first by construction and the second through a comparison of successive builds.</p>
+</section><section>
+<h2>2 &nbsp; Rendering and input</h2>
+<p>Related projects approach different parts of this problem. Hinglish uses OpenType to present Devanagari in Roman letters [1]. Hanzi Pinyin Font places a reading above a Chinese character [2]. Telugu combines both challenges. The base for an annotation may consist of several consonants joined by viramas, followed by a dependent vowel sign [3]. A mapping indexed by individual code points would place a separate reading on each part.</p>
+<h3>2.1 &nbsp; What the document stores</h3>
+<table><thead><tr><th>Method</th><th>Stored text</th><th>Visible result for the same name</th></tr></thead><tbody>
+<tr><td>Reader</td><td lang="te">సీత</td><td>sIta, seeta or sīta</td></tr>
+<tr><td>Learn</td><td lang="te">సీత</td><td><span lang="te">సీత</span> with sI and ta above</td></tr>
+<tr><td>Writer</td><td>sIta</td><td lang="te">సీత</td></tr>
+<tr><td>Web RTS input</td><td lang="te">సీత</td><td>Depends on selected view</td></tr>
+</tbody></table>
+<p>Classic follows the case-sensitive Rice Transliteration Scheme (RTS) used in Chandam [4]. Easy uses familiar vowel sequences such as <em>ee</em>. Phonetic uses diacritics such as <em>ī</em>. Each is an orthographic convention. None models the full range of spoken Telugu. All three draw on the same Gentium Plus Italic outlines.</p>
+<h3>2.2 &nbsp; Resolving the inherent vowel</h3>
+<p>Reader expands each consonant to Roman glyphs and a temporary vowel slot in the OpenType Glyph Substitution table (GSUB) [5]. A following vowel sign replaces the slot. A virama suppresses its vowel. Remaining slots become <em>a</em>. A separate rule combines the decomposed signs for <em>ai</em>. This ordering lets the generator reuse a consonant across many vowel contexts.</p>
+<pre lang="en">క     k + slot                       → ka
+కి    k + slot + i                   → ki
+క్    k + slot + virama              → k
+క్రి   k + slot + virama + r + slot + i → kri</pre>
+<p>Writer runs in the other direction using Latin glyph sequences to select Telugu forms. Plain-text copying retains the Roman keys. The web reader instead converts typed RTS to actual Telugu characters. Its input toggle starts on and can be disabled for a native keyboard. This distinction matters when distributing editable text to recipients who lack the font.</p>
+</section><section>
+<h2>3 &nbsp; Constructing the dual-script font</h2>
+<p>Learn starts with Tiro Telugu and adds Roman components from Gentium Plus Italic [6, 7]. At build time, HarfBuzz [8] shapes each supported unit with the Telugu font. The generator records the resulting outlines and positions, constructs the Classic label, then assembles both into one TrueType composite glyph. The application can move that glyph as a unit when a line wraps.</p>
+<figure><div class="example"><div class="label">Figure 2 · One label across a consonant cluster</div><div class="learn" lang="te">క &nbsp; క్ష &nbsp; క్ష్మీ &nbsp; లక్ష్మీ</div></div>
+<figcaption>From left to right, <em>ka</em>, <em>ksha</em>, <em>kshmI</em> and <em>la</em> + <em>kshmI</em>. The six code points for the third form are U+0C15, U+0C4D, U+0C37, U+0C4D, U+0C2E and U+0C40.</figcaption></figure>
+<h3>3.1 &nbsp; Geometry</h3>
+<p>The body uses a 1,000-unit em. The hint uses 590 units per em. The two ink boxes are centered independently to accommodate italic overhangs and asymmetric Telugu strokes. Let <em>A</em> be the native advance, <em>B</em> and <em>H</em> the body and hint ink widths, <em>T</em> the top of the body and <em>L</em> the lowest hint coordinate relative to its baseline. All quantities are in body font units.</p>
+<pre>advance       = max(A, B + 40, H + 150)
+hint baseline = max(950, T + 80 − L)</pre>
+<p>The second expression leaves at least 80 units between the body and the lowest hint ink. A long label can widen the unit, changing line breaks relative to native Telugu. Ascent 1,680 and descent −1,380 reserve space for tall hints and stacked forms. Fixed line heights may clip them.</p>
+<h3>3.2 &nbsp; Matching complete units</h3>
+<p>The <code>ccmp</code> feature under the <code>tel2</code> script tries four, three, two and then one consonant. Contextual guards block a match after a virama or before a further join. Otherwise, a known pair could consume the beginning of an unknown triple and leave a misleading partial hint. Tiro’s original shaping remains available for unsupported clusters. Fallback quality depends on the application and the particular sequence.</p>
+<p>The pair rules are partitioned by initial consonant into extension subtables. This keeps local offsets within the 16-bit limit while allowing the full substitution table to span more than 64 KiB.</p>
+</section><section>
+<h2>4 &nbsp; Evaluation</h2>
+<h3>4.1 &nbsp; Material and procedure</h3>
+<p>We extracted maximal runs of U+0C00 through U+0C7F from five C# files in Chandam.Samples [9]. The files were Vemana, Sumati, Bhaskara, SriKalaHadteeswara and Kumara. We retained repeated occurrences and made no normalization or lexical filtering decisions. The resulting 5,661 runs included 4,184 distinct strings. Metadata and fragments may be present. These counts therefore describe source strings, not a vocabulary.</p>
+<p>For each distinct string, the comparison script [10] constructs a reference list using a regular expression for consonant chains, terminal signs, independent vowels and marks. It maps each unit through the shared Classic table, adding an inherent vowel when appropriate. Separately, it shapes the whole string with each historical binary using HarfBuzz with script <code>Telu</code>. For every output glyph it recovers the label from the ordered component names beginning with <code>hint</code>.</p>
+<p>A match requires equality of the two lists, including label boundaries. Two labels that concatenate to the right spelling can still fail. Distinct agreement weights each string once. Occurrence agreement weights each by its frequency in the files.</p>
+<h3>4.2 &nbsp; Results</h3>
+<table><caption class="note">Table 1. Exact matches by Learn proof and uncompressed TTF size</caption>
+<thead><tr><th>Proof</th><th>Distinct</th><th>Occurrences</th><th>Bytes</th></tr></thead>
+<tbody><tr><td>01</td><td>2,822 / 4,184</td><td>4,171 / 5,661</td><td>787,644</td></tr>
+<tr><td>02</td><td>2,827 / 4,184</td><td>4,176 / 5,661</td><td>791,484</td></tr>
+<tr><td>03</td><td>4,184 / 4,184</td><td>5,661 / 5,661</td><td>5,238,840</td></tr></tbody></table>
+<p>Proof 01 missed the hint for <span lang="te">క్ష్మీ</span> during HTML and PDF inspection. Proof 02 added 33 forms for the <span lang="te">క్ష్మ</span> family and gained five distinct matches. Proof 03 covered all 35 × 35 ordered consonant pairs plus 68 selected longer clusters. The build contains 45,138 annotated forms and gained a further 1,357 distinct matches at 6.65 times the file size of Proof 01.</p>
+<h3>4.3 &nbsp; Interpretation</h3>
+<p>The improvement applies to material used in development. The comparison cannot isolate the effect of each rule change. The shared table can propagate a mistaken spelling to both sides of the test. Component names cannot detect misplaced outlines, collisions or clipping. Visual inspection and independent linguistic review address different failure modes.</p>
+</section><section>
+<h2>5 &nbsp; Transfer and limitations</h2>
+<p>For Kannada, begin with a native shaper and a locally reviewed inventory of consonant joins. Reuse the measurement procedure and regenerate the geometry. For Hindi, a final written consonant may lose its inherent vowel in speech. A label for <span lang="hi">राम</span> must distinguish a spelling convention such as <em>rāma</em> from a spoken reading such as <em>rām</em>. Where the choice depends on a word’s meaning, a dictionary or an editable annotation layer can offer alternatives.</p>
+<p>In a web lesson, explicit text annotations can also support speech output and independent selection. A hint drawn into a glyph has no separate text node for assistive technology. PDF text extraction depends on the exporter. The creator inspected browser and PDF samples. Interactive desktop editing and Microsoft Word compatibility remain unverified.</p>
+<h3>5.1 &nbsp; Next evaluation</h3>
+<p>Freeze the inventory before sampling unseen prose, names and classroom materials. Have Telugu readers independently label and adjudicate a subset. Report missing, incorrect and clipped labels separately by application. Then compare native text, Roman-only text and dual-script text with matched passages and counterbalanced order. Measure immediate oral accuracy and comprehension separately from delayed recognition in plain Telugu. For children, obtain appropriate ethics review, permission and assent before recruitment. No learner study is reported here.</p>
+<h3>5.2 &nbsp; Reproducibility</h3>
+<p>Use a full clone of Nava Lipi, fontTools 4.61.1 and uharfbuzz 0.52.0. Run the following from the repository root against revision <code>c0f1206</code> of Chandam. The script retrieves binaries from commits <code>e571955</code>, <code>9d09d5a</code> and <code>d0f8cb6</code>.</p>
+<pre>python articles/compare.py /path/to/Chandam.Samples</pre>
+<h3>References and software</h3>
+<ol class="refs">
+<li><a href="https://github.com/fastrizwaan/Hinglish">Hinglish</a>. Devanagari to Roman font.</li>
+<li><a href="https://github.com/parlr/hanzi-pinyin-font">Hanzi Pinyin Font</a>. Chinese reading annotations.</li>
+<li>Unicode Consortium. <a href="https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-12/">The Unicode Standard 16.0, chapter 12</a>.</li>
+<li>D. Miriyala. Chandam, <a href="https://github.com/miriyald/chandam/blob/c0f1206fc97cb3cfcf2b5ce4ae965c9e3e900181/Chandam.Indic/Transliteration/RtsTable.cs">RTS table</a>.</li>
+<li>Microsoft. <a href="https://learn.microsoft.com/en-us/typography/opentype/spec/gsub">OpenType specification, GSUB</a>.</li>
+<li>Indigo Project Authors. <a href="https://github.com/TiroTypeworks/Indigo">Tiro Telugu</a>.</li>
+<li>SIL International. <a href="https://software.sil.org/gentium/">Gentium Plus</a>.</li>
+<li>HarfBuzz contributors. <a href="https://harfbuzz.github.io/">HarfBuzz shaping engine</a>.</li>
+<li>D. Miriyala. <a href="https://github.com/miriyald/chandam/tree/c0f1206fc97cb3cfcf2b5ce4ae965c9e3e900181/Chandam.Samples">Chandam.Samples</a>, revision c0f1206.</li>
+<li>D. Miriyala. <a href="https://github.com/miriyald/nava-lipi/tree/d0f8cb679ca4a04b3c87229e64973566eb78f2f9/learn">Nava Lipi Learn</a> and <a href="compare.py">comparison script</a>.</li>
+</ol>
+<p class="note">Astra provided AI assistance with development, analysis and drafting. This preprint has not undergone peer review.</p>
+</section></main><footer><a href="../blog/">Read the story</a><a href="../learn/">Try Learn</a><a href="compare.py" download>Download comparison script</a></footer></body></html>

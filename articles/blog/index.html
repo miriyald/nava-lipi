@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When you know the words but can’t read the letters · Nava Lipi</title>
+<link rel="stylesheet" href="../publication.css"></head>
+<body class="blog">
+<nav><a href="../">NAVA LIPI</a><a href="../learn/">Try Learn</a><a href="../paper/">Paper</a><a href="Nava-Lipi-Story.pdf">Download PDF</a></nav>
+<main><section>
+<div class="tag">The story of Nava Lipi</div>
+<h1>When you know the words but can’t read the letters</h1>
+<div class="by">Dileep Miriyala · Creator of Nava Lipi</div>
+<p class="lead">Imagine a child who can tell you exactly what happened in a Telugu story. Hand them the book and ask them to find the word for “mother.” Where do they start?</p>
+<p>Try it with this sentence. If you know the sound <em>amma</em>, look for the little letters above the line. Then cover the hints with a strip of paper or choose Telugu on the <a href="https://miriyald.github.io/nava-lipi/blog/">interactive page</a>. Can you still find the word?</p>
+<figure>
+<div class="web" role="group" aria-label="Choose how to read the sentence">
+<button data-mode="learn" aria-pressed="true">Both</button><button data-mode="easy" aria-pressed="false">Easy Roman</button><button data-mode="native" aria-pressed="false">Telugu</button></div>
+<div class="example"><div class="learn" id="sentence" lang="te">అమ్మ నాకు కథ చెప్పింది.</div></div>
+<figcaption>“Mom told me a story.” In Classic Roman spelling, <em>amma nAku katha cheppiMdi.</em> The capital A tells you to hold the vowel a little longer.</figcaption>
+</figure>
+<p>For years I’ve wanted to do this with Telugu that people have already written. A poem, a message from home, a paragraph from a book. I didn’t want a parent to have to retype the whole thing in English letters before a child could join in.</p>
+<h2>One sentence to look after</h2>
+<p>You could write a second line in Roman letters. It works beautifully until somebody corrects a word on one line, or the paragraph wraps on a small phone. Now somebody has to keep the two versions together.</p>
+<p>With Nava Lipi, the author keeps one Telugu sentence. The reader chooses a font. On the web, try copying the example above and pasting it into a plain text box. Even when the page shows Roman letters, you’ll paste <span lang="te">అమ్మ</span>. That small detail means a child and a grandparent can search for the same word in the same story.</p>
+</section><section>
+<h2>How much help would you like?</h2>
+<p>Take <span lang="te">సీత</span>, the name Sita. A child used to English spelling might try <em>seeta</em> straight away. Someone who types Telugu in the Rice Transliteration Scheme (RTS) might expect <em>sIta</em>. A reader of language textbooks might prefer <em>sīta</em>. All three use the same slanted letters from Gentium Plus. The spelling carries the difference.</p>
+<p>Those are our Easy, Classic and Phonetic reader fonts. When a learner wants to recognize the Telugu shapes too, the Learn font puts a small Classic hint above each group of letters. A teacher can print the same passage again in ordinary Telugu for a second reading.</p>
+<h2>The name that caught us out</h2>
+<figure><div class="example"><div class="label">Look at the second hint</div><div class="learn" lang="te">లక్ష్మీ</div></div>
+<figcaption>Learn groups the written name as <em>la</em> and <em>kshmI</em>. The last six Unicode characters share one hint.</figcaption></figure>
+<p>In the first proof, the spacing looked right. Then I tried <span lang="te">క్ష్మీ</span>. Its hint was missing in both the browser and the PDF. The font knew how to handle many pairs of consonants. Here it needed three consonants working together, followed by a long vowel.</p>
+<p>We taught the font that whole group, then went back to Telugu verse to find what else we had missed. On five files from Chandam, the first proof matched our expected hints on about two thirds of the distinct strings. The third matched every string in those files. The cost is a larger font. The next test is a story we haven’t used to build it.</p>
+<p>Could this work for another language? A Kannada team could start with the names in a class register. Ask families how they read each name, mark which letters belong together, then check whether each hint stays above the right group. That last check is how a familiar name became our most useful test.</p>
+<h2>Try one line together</h2>
+<p>Open the <a href="../">reader</a> and type <code>amma</code> with RTS on. Or paste a favorite verse and switch RTS off for a Telugu keyboard. In the reader’s Learn mode, hide the hints and tap one word when you need help. For a printed sheet, try the <a href="../learn/">dual-script font</a>. To see Telugu while keeping the letters you typed in English, use <a href="../writer/">Writer</a>.</p>
+<p>Then come back to the first sentence. This time, see who can point to <span lang="te">కథ</span>, the story.</p>
+<p class="note">Astra assisted with development and drafting. The <a href="../paper/">technical paper</a> includes the tests, limitations and ideas for other languages.</p>
+</section></main>
+<footer><a href="../">Open Reader</a><a href="../learn/">Download Learn</a><a href="../paper/">Read the paper</a></footer>
+<script>
+const buttons = document.querySelectorAll('[data-mode]');
+for (const button of buttons) button.addEventListener('click', () => {
+  document.getElementById('sentence').className = button.dataset.mode;
+  for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
+});
+</script></body></html>
