@@ -27,17 +27,17 @@ jobs:
           python build.py
           python test.py
           python package_demo.py
-          git diff --exit-code -- NavaLipi-Italic.ttf Try-Nava-Lipi.html
+          git diff --exit-code -- NavaLipi*-Italic.ttf Try-Nava-Lipi.html
           mkdir site
           cp Try-Nava-Lipi.html site/index.html
-          cp NavaLipi-Italic.ttf OFL.txt site/
-          zip NavaLipi.zip NavaLipi-Italic.ttf Try-Nava-Lipi.html OFL.txt README.md
+          cp NavaLipi*-Italic.ttf OFL.txt site/
+          zip NavaLipi.zip NavaLipi*-Italic.ttf Try-Nava-Lipi.html OFL.txt README.md
       - uses: actions/upload-artifact@v4
         with:
           name: NavaLipi
           path: |
             NavaLipi.zip
-            NavaLipi-Italic.ttf
+            NavaLipi*-Italic.ttf
             OFL.txt
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -73,6 +73,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" NavaLipi.zip NavaLipi-Italic.ttf OFL.txt \
+          gh release create "$GITHUB_REF_NAME" NavaLipi.zip NavaLipi*-Italic.ttf OFL.txt \
             --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
             --title "Nava Lipi $GITHUB_REF_NAME"

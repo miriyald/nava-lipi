@@ -4,28 +4,44 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nava Lipi · Reading desk</title>
 <style>
-@font-face{font-family:Reader;src:url(NavaLipi-Italic.ttf);font-style:italic}
+@font-face{font-family:Classic;src:url(NavaLipi-Italic.ttf);font-style:italic}
+@font-face{font-family:Easy;src:url(NavaLipiEasy-Italic.ttf);font-style:italic}
+@font-face{font-family:Phonetic;src:url(NavaLipiPhonetic-Italic.ttf);font-style:italic}
+.styles{display:flex;gap:5px;background:#e8e6d9;padding:5px;border-radius:12px;margin-bottom:12px}
+.styles button{flex:1;border:0;padding:6px 2px;font-size:15px;font-weight:600}
+.styles span{display:block;font:italic 24px var(--face);line-height:1.35}
+button[aria-pressed=true]{background:#fffdfa;color:#9e3919;box-shadow:0 1px 4px #16383226}
+#key i{font-family:var(--chosen,Classic)}
+a{color:#963a1a;text-underline-offset:3px}
+#hint{font-size:15px;margin:10px 0 18px}
+@media(max-width:500px){body section{padding:16px}body h1{font-size:32px}body input{width:88px}body .styles span{font-size:21px}}
 *{box-sizing:border-box}body{background:#faf6ed;color:#163832;margin:auto;padding:4vh 5vw;max-width:990px;font:16px/1.5 system-ui}
 header,nav,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
 header{border-bottom:1px solid #cecbbd;padding-bottom:16px}b,label,small{font:bold 12px/1.5 system-ui;letter-spacing:.13em;text-transform:uppercase}
-i{font:italic 32px Reader;color:#ae401c;vertical-align:middle;margin-right:12px}
+i{font:italic 32px Classic;color:#ae401c;vertical-align:middle;margin-right:12px}
 h1{font:normal clamp(34px,6vw,56px) Georgia,serif;letter-spacing:-.035em;margin:24px 0 4px}
 p{margin:0 0 22px;color:#4e625d}button,select{font:inherit;color:inherit;border:1px solid #bcbeb0;background:transparent;padding:7px 12px;border-radius:7px;cursor:pointer}
 button:hover,select:hover{background:#eee8db}textarea{width:100%;margin:10px 0 18px;padding:16px;background:#fffdfa;border:1px solid #cecbbd;border-radius:10px;font:24px/1.7 'Noto Sans Telugu',sans-serif;color:#163832;resize:vertical}
 section{background:#103e38;color:#fffaeb;padding:24px;border-radius:12px}section small{color:#f8cd88}input{accent-color:#f8cd88;width:110px;vertical-align:middle}
-#output{white-space:pre-wrap;overflow-wrap:anywhere;font:italic 38px/1.55 Reader;margin:14px 0}
+#output{white-space:pre-wrap;overflow-wrap:anywhere;font:italic 38px/1.55 var(--chosen,Classic);margin:14px 0}
 footer{margin-top:20px}footer p{font-size:14px;margin:8px 0}details{font-size:13px}pre{white-space:pre-wrap}
 </style>
-<header><b><i>అ</i> Nava Lipi</b><small>Classic &nbsp; / &nbsp; 0.1</small></header>
+<header><b><i>అ</i> Nava Lipi</b><small>Reader &nbsp; / &nbsp; 0.2</small></header>
 <h1>Read Telugu in Roman letters</h1>
 <p>Paste a Telugu passage or choose a sample. The font changes how the text looks. Copying it keeps the original Telugu.</p>
 <nav><label for="source">Telugu text</label><select id="sample" aria-label="Sample passages"><option>At home</option><option>Vowel signs</option><option>Consonant clusters</option><option>Mixed languages</option></select></nav>
 <textarea lang="te" id="source" rows="2" spellcheck="false"></textarea>
-<section><div class="line"><small>Classic RTS · Italic</small><label>Size <input type="range" min="20" max="68" value="38" id="size"></label></div>
+<div class="styles" role="group" aria-label="Reading style">
+<button style="--face:Classic">Classic<span lang="te">సీత</span></button>
+<button style="--face:Easy">Easy<span lang="te">సీత</span></button>
+<button style="--face:Phonetic">Phonetic<span lang="te">సీత</span></button>
+</div>
+<section><div class="line"><small id="edition"></small><label>Size <input type="range" min="20" max="68" value="38" id="size"></label></div>
 <div id="output" lang="te"></div></section>
-<footer><b>Reading key</b><p>Long vowels &nbsp; ఆ <i>A</i> ఈ <i>I</i> ఊ <i>U</i> &nbsp; · &nbsp; Distinct sounds &nbsp; త <i>ta</i> ట <i>Ta</i> శ <i>Sa</i> ష <i>sha</i></p>
+<p id="hint"></p>
+<footer><b>Reading key</b><p id="key">Long vowels &nbsp; ఆ <i>ఆ</i> ఈ <i>ఈ</i> ఊ <i>ఊ</i> &nbsp; · &nbsp; Distinct sounds &nbsp; త <i>త</i> ట <i>ట</i> శ <i>శ</i> ష <i>ష</i></p>
+<p><a id="download" download>Download font</a> · <a href="https://github.com/miriyald/nava-lipi">GitHub</a></p>
 <p>Created by <strong>Dileep Miriyala</strong> · Development assistance by Astra</p>
-<p><a href="NavaLipi-Italic.ttf" download="NavaLipi-Italic.ttf">Download font</a> · <a href="https://github.com/miriyald/nava-lipi">GitHub</a></p>
 <details><summary>Typeface credits and license</summary>Derived from Gentium Plus Italic. <pre id="license"></pre></details></footer>
 <script>
 const samples=['అమ్మ నాకు కథ చెప్పింది. నాకు కథలు అంటే ఇష్టం.', 'క కా కి కీ కు కూ కృ కె కే కై కొ కో కౌ క్', 'అమ్మ శ్రీ క్ష క్రి స్త్రీ విద్యార్థి కృష్ణ లక్ష్మి', 'Hello! నమస్కారం. తెలుగు ౧౨౩ ABC'];
@@ -34,6 +50,26 @@ el('source').oninput=()=>el('output').textContent=el('source').value;
 el('sample').onchange=()=>{el('source').value=samples[el('sample').selectedIndex];el('source').oninput()};
 el('sample').onchange();
 el('size').oninput=()=>el('output').style.fontSize=el('size').value+'px';
-document.fonts.load('italic 38px Reader').catch(()=>el('output').textContent='Font unavailable. Please check the font file.');
+const modes = [
+  ['Classic','NavaLipi-Italic.ttf','RTS uses capitals for long vowels and distinct consonants. M stands for ం.'],
+  ['Easy','NavaLipiEasy-Italic.ttf','Look for aa, ee and oo. A dot below ṭ or ḍ means curl your tongue back. Both శ and ష read as sh.'],
+  ['Phonetic','NavaLipiPhonetic-Italic.ttf','A line above a vowel lengthens it. Read c as in chair. The spellings ś and ṣ distinguish శ and ష.']
+];
+const buttons = document.querySelectorAll('.styles button');
+function choose(index){
+  const [name,file,hint] = modes[index];
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
+  document.body.style.setProperty('--chosen',name);
+  el('edition').textContent=name+' · Italic';
+  el('hint').textContent=hint;
+  el('download').download=file;
+  el('download').href=file;
+  el('download').textContent='Download '+name+' font';
+  document.fonts.load('italic 38px '+name).catch(()=>{
+    if(el('download').download===file) el('hint').textContent='Font unavailable. Please reload the reader.';
+  });
+}
+buttons.forEach((b,i)=>b.onclick=()=>choose(i));
+choose(0);
 </script>
 </html>
