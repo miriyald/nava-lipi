@@ -8,7 +8,8 @@ from itertools import product
 
 import uharfbuzz as hb
 from fontTools.ttLib import TTFont
-from fontTools.otlLib.builder import buildLigatureSubstSubtable, buildLookup, buildPairPosGlyphsSubtable
+from fontTools.ttLib.tables import otTables as ot
+from fontTools.otlLib.builder import buildLigatureSubstSubtable, buildLookup, buildValue
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 
@@ -48,16 +49,85 @@ def rename(font):
     name = font['name']
     name.names = [r for r in name.names if r.nameID in (0,13,14)]
     for key, value in {
-        1:'Nava Lipi Writer', 2:'Regular', 3:'0.100;NVAL;NavaLipiWriter-Regular',
-        4:'Nava Lipi Writer Regular', 5:'Version 0.100', 6:'NavaLipiWriter-Regular',
+        1:'Nava Lipi Writer', 2:'Regular', 3:'0.200;NVAL;NavaLipiWriter-Regular',
+        4:'Nava Lipi Writer Regular', 5:'Version 0.200', 6:'NavaLipiWriter-Regular',
         8:'Nava Lipi', 9:'Dileep Miriyala',
         10:'RTS display font by Dileep Miriyala with development assistance from Astra. '
            'Tiro Telugu outlines by John Hudson and Fiona Ross.',
         11:'https://github.com/miriyald/nava-lipi'
     }.items():
         name.setName(value,key,3,1,0x409)
-    font['head'].fontRevision = 0.1
+    font['head'].fontRevision = 0.2
     font['OS/2'].achVendID = 'NVAL'
+
+
+def kerning(font, distances, edges):
+    """Apply Tiro pair exceptions and class values to both edges of every form."""
+    base = distances[-1].ExtSubTable
+    exceptions = {}
+    for source in distances[:-1]:
+        original = source.ExtSubTable
+        for first, row in zip(original.Coverage.glyphs, original.PairSet):
+            for pair in row.PairValueRecord:
+                exceptions.setdefault((first, pair.SecondGlyph), pair.Value1.XAdvance)
+
+    # A raw expansion of exception pairs needs millions of records. Group
+    # identical rows and columns before writing class-based positioning.
+    def compact(rows):
+        indices = {}
+        classes = {}
+        for name, row in rows:
+            classes[name] = indices.setdefault(tuple(row), len(indices))
+        return classes, list(indices)
+
+    starts = sorted({first for first,last in edges.values()})
+    ends = sorted({last for first,last in edges.values()})
+    def advances(last):
+        row = base.Class1Record[base.ClassDef1.classDefs.get(last,0)]
+        for first in starts:
+            col = base.ClassDef2.classDefs.get(first,0)
+            yield exceptions.get((last, first), row.Class2Record[col].Value1.XAdvance)
+
+    right, rows = compact([(None,[0]*len(starts))]+[(last,advances(last)) for last in ends])
+    left, columns = compact([(None,[0]*len(rows))]+list(zip(starts,zip(*rows))))
+    left_classes = {name:left[first] for name,(first,_) in edges.items() if left[first]}
+    records = []
+    for values in zip(*columns):
+        row = ot.Class1Record()
+        row.Class2Record = []
+        for value in values:
+            cell = ot.Class2Record()
+            cell.Value1 = buildValue({'XAdvance':value})
+            cell.Value2 = None
+            row.Class2Record.append(cell)
+        records.append(row)
+
+    # Bound each matrix and coverage so its 16-bit offsets remain valid.
+    subtables = []
+    by_class = {}
+    for name,(_,last) in edges.items():
+        if right[last]:
+            by_class.setdefault(right[last],[]).append(name)
+    batch = {}
+    ids = {0:0}
+    def emit():
+        sub = deepcopy(base)
+        sub.Coverage.glyphs = sorted(batch,key=font.getGlyphID)
+        sub.ClassDef1.classDefs = batch
+        sub.ClassDef2.classDefs = left_classes
+        sub.Class1Record = [records[i] for i in ids]
+        sub.Class1Count = len(ids)
+        sub.Class2Count = len(columns)
+        subtables.append(sub)
+    for i, group in sorted(by_class.items()):
+        if batch and (len(batch)+len(group)>3800 or (len(ids)+1)*len(columns)>13000):
+            emit()
+            batch, ids = {}, {0:0}
+        ids[i] = len(ids)
+        batch.update(dict.fromkeys(group,ids[i]))
+    if batch:
+        emit()
+    return buildLookup(subtables,table='GPOS',extension=True)
 
 
 def build():
@@ -66,6 +136,8 @@ def build():
     font = TTFont(BASE, recalcTimestamp=False)
     rename(font)
     # The pinned Tiro face stores Telugu inter-syllable spacing in dist.
+    mark_names = {name for name, kind in font['GDEF'].table.GlyphClassDef.classDefs.items()
+                  if kind == 3}
     distances = font["GPOS"].table.LookupList.Lookup[8].SubTable
     spacing = distances[-1].ExtSubTable
     assert spacing.Format==2 and spacing.ValueFormat1==4 and spacing.ValueFormat2==0
@@ -133,9 +205,15 @@ def build():
         parts = [draw('క'+VIRAMA),draw('ష'+VIRAMA)] if value=='క్ష' else [font.getGlyphName(native.shape('అం','Telu')[1][-1][0]), consonants[value[1:]]]
         expanded.append(f"sub {name} by {' '.join(parts)};")
     lookup('Expand',expanded)
+    # Explicit halant breaks greedy nasal tokens (n^ka vs nka), but a
+    # following consonant still joins the previous one in Telugu.
+    rules.append("@initial = [" + " ".join(consonants.values()) + "];")
+    lookup('ExplicitJoin', [f"sub @initial {draw('')}' @initial by NULL;"])
     # Form the longest matching onset before applying the following vowel.
     # Every pair is supported. Include common longer conjuncts explicitly.
     longer = "స్త్ర స్క్ర క్ష్మ క్ష్య క్ష్ణ క్ష్ర జ్ఞ్య ష్ట్ర శ్ర్వ ద్ధ్య త్త్వ న్త్ర న్ద్ర ర్థ్య ర్మ్య ర్ష్ట ర్క్ష ర్గ్య ర్చ్య ర్జ్య ర్త్య ర్ద్య ర్వ్య ర్శ్య ర్ష్య ర్త్ర ర్స్వ ర్ష్ణ త్స్య త్య్ర న్న్య ద్భ్య ద్భ్ర ద్ర్య వ్య్ర స్ప్ర స్మ్య స్త్య స్వ్య ష్ట్య శ్చ్య న్ద్య ర్ష్ట్ర".split()
+    # Additional conjuncts in the Chandam poetry collections.
+    longer += "న్మ్ర త్స్థ ర్త్వ ద్ప్ర ల్ప్ర ష్ఠ్య త్మ్య చ్ఛ్ర ద్య్ర త్క్ర ష్క్ర త్త్ర త్ప్ర".split()
     clusters = longer + [a+VIRAMA+b for a,b in product(consonants,repeat=2)]
     pairs = []
     onsets = dict(consonants)
@@ -148,6 +226,8 @@ def build():
     rules.append("@closed = ["+' '.join(onsets.values())+"];")
     rules.append("@open = ["+' '.join(draw(c) for c in onsets)+"];")
     lookup('BeforeMark', [f"sub @closed' [{' '.join(sorted(marks))}] by @open;"])
+    # Consume controls after syllable formation so spacing can cross them.
+    lookup('Cleanup', [f"sub {draw('')} by NULL;", "sub separator by NULL;"])
     rules.append('} ccmp;')
     # Create a Latin kerning feature, then install the remapped class pairs.
     rules.append('feature kern { pos A V -1; } kern;')
@@ -164,45 +244,22 @@ def build():
     lookup_list = table.LookupList.Lookup
     for record in table.FeatureList.FeatureRecord:
         if record.FeatureTag=='ccmp':
+            assert record.Feature.LookupListIndex[-1] == len(lookup_list)-1
             record.Feature.LookupListIndex.append(len(lookup_list))
             record.Feature.LookupCount += 1
-    lookup_list.append(buildLookup(chunks, table='GSUB', extension=True))
+    lookup_list.insert(-1,buildLookup(chunks, table='GSUB', extension=True))
     table.LookupList.LookupCount = len(lookup_list)
     font.setGlyphOrder(glyphs.glyphOrder)
     # Use each composite's right and left edges for inter-syllable spacing.
-    right, left, singletons = {}, {}, {}
+    edges = {}
     for name in [*rendered.values(), *sorted(marks)]:
         parts = getattr(glyphs[name], 'components', [])
+        # Tiro's dist lookup skips GDEF marks such as subjoined ra.
+        parts = [part for part in parts if part.glyphName not in mark_names]
         first = parts[0].glyphName if parts else name
         last = parts[-1].glyphName if parts else name
-        if len(parts)==1 or name in marks:
-            singletons[first] = name
-        if last in spacing.ClassDef1.classDefs:
-            right[name] = spacing.ClassDef1.classDefs[last]
-        if first in spacing.ClassDef2.classDefs:
-            left[name] = spacing.ClassDef2.classDefs[first]
-    # Keep the coverage and first-side class definition within 16-bit offsets.
-    subtables = []
-    for source in distances[:-1]:
-        pairs = {}
-        original = source.ExtSubTable
-        for first, row in zip(original.Coverage.glyphs, original.PairSet):
-            if first not in singletons:
-                continue
-            for pair in row.PairValueRecord:
-                if pair.SecondGlyph in singletons:
-                    key = singletons[first], singletons[pair.SecondGlyph]
-                    pairs[key] = pair.Value1, None
-        if pairs:
-            subtables.append(buildPairPosGlyphsSubtable(pairs,font.getReverseGlyphMap()))
-    ordered = sorted(right,key=font.getGlyphID)
-    for start in range(0,len(ordered),5000):
-        sub = deepcopy(spacing)
-        sub.Coverage.glyphs = ordered[start:start+5000]
-        sub.ClassDef1.classDefs = {g:right[g] for g in sub.Coverage.glyphs}
-        sub.ClassDef2.classDefs = left
-        subtables.append(sub)
-    font['GPOS'].table.LookupList.Lookup = [buildLookup(subtables,table='GPOS',extension=True)]
+        edges[name] = first,last
+    font['GPOS'].table.LookupList.Lookup = [kerning(font, distances, edges)]
     font['OS/2'].recalcUnicodeRanges(font)
     font['OS/2'].recalcCodePageRanges(font)
     font['OS/2'].usMaxContext = 4

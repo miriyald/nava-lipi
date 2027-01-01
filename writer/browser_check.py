@@ -15,13 +15,13 @@ with sync_playwright() as p:
     page.evaluate('document.fonts.ready')
     page.screenshot(path='/tmp/writer.png')
     page.evaluate("()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>window.saved=t}})")
-    for i in range(4):
+    for i in range(7):
         page.select_option('#sample',index=i)
         assert page.text_content('#preview')==page.input_value('#source')
         for key in ['unicode','preview']:
             page.click(f'[data-copy="{key}"]')
             assert page.evaluate('window.saved')==page.text_content('#'+key)
-    for word in 'amma telugu namaskAraM SrI strI kRshNa rAmuDu'.split():
+    for word in 'amma telugu namaskAraM SrI strI kRshNa rAmuDu an^ka a_i martvul dAridyraMbun grOli'.split():
         page.fill('#source',word)
         widths=page.evaluate("""()=>['preview','unicode'].map(id=>{
           const ctx=document.createElement('canvas').getContext('2d');

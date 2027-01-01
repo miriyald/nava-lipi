@@ -33,7 +33,7 @@ footer{margin:22px 0;font-size:14px}
 <p>Writer draws Telugu over Roman letters. Compare it with the actual Telugu text below, then copy the version you need.</p>
 <div class="line"><label for="source">Roman input</label>
 <div><select id="sample" aria-label="Examples">
-<option>Greeting</option><option>Family</option><option>Joined letters</option><option>Vowels</option><option disabled value="">Examples</option>
+<option>Greeting</option><option>Family</option><option>Joined letters</option><option>Vowels</option><option>Vemana verse</option><option>Short story</option><option>RTS separators</option><option disabled value="">Examples</option>
 </select> <button id="clear">Clear</button></div></div>
 <textarea id="source" autocorrect="off" spellcheck="false" autocapitalize="none" rows="2" placeholder="Try amma, telugu or rAmuDu"></textarea>
 <section><div class="line"><small>Writer font · RTS</small><button data-copy="preview">Copy RTS</button></div>
@@ -43,14 +43,19 @@ footer{margin:22px 0;font-size:14px}
 <div id="status" role="status"></div>
 <a class="download" href="NavaLipiWriter-Regular.ttf" download>Download Writer font</a>
 <footer>
-<p><strong>Writer 0.1 preview</strong> · Install the font, select RTS text in an OpenType editor and choose Nava Lipi Writer. Use a separate font for ordinary English. Rare long conjuncts and input split by formatting may render differently.</p>
+<p><strong>Writer 0.2 preview</strong> · Install the font, select RTS text in an OpenType editor and choose Nava Lipi Writer. Use a separate font for ordinary English. Rare long conjuncts and input split by formatting may render differently.</p>
+<p>Use <code>^</code> to keep a consonant explicit. Compare <code>anka → అంక</code> and <code>an^ka → అన్క</code>. Separate independent vowels with <code>_</code> as in <code>a_i → అఇ</code>.</p>
 <p>Use <code>aa</code> or <code>A</code> for ఆ, <code>ee</code> or <code>I</code> for ఈ and <code>oo</code> or <code>U</code> for ఊ. End consonants with <code>a</code> for the inherent vowel. Try <code>k → క్</code> and <code>ka → క</code>.</p>
 Created by Dileep Miriyala · Development assistance by Astra · Based on Tiro Telugu · <a href="OFL.txt">Font license</a> · <a href="https://github.com/miriyald/nava-lipi/tree/main/writer">Source</a>
 </footer>
 <script src="../rts.js"></script>
 <script>
 const el = id => document.getElementById(id);
-const samples = ['namaskAraM! nA pEru sIta.', 'amma nAku katha cheppiMdi.', 'amma SrI strI kRshNa lakshmi vidyArthi', 'ka kA ki kI ku kU kR ke kE kai ko kO kau k'];
+const samples = ['namaskAraM! nA pEru sIta.', 'amma nAku katha cheppiMdi.', 'amma SrI strI kRshNa lakshmi vidyArthi', 'ka kA ki kI ku kU kR ke kE kai ko kO kau k',
+  'gaMgigOvu pAlu gariTaDainanu chAlu\nkaDiveDaina nEla kharamupAlu\nbhaktikalugu kUDu paTTeDainanujAlu\nviSvadAbhirAma vinura vEma',
+  'oka chinna pakshi nEla mIda paDiMdi.\nsIta dAniki nILLu ichchiMdi.\npakshi maLLI egiriMdi.',
+  'anka  an^ka\nai  a_i\nka  k^'
+];
 const field = el('source');
 function render(){
   el('preview').textContent = field.value;
@@ -59,7 +64,7 @@ function render(){
   for(const b of document.querySelectorAll('[data-copy]')) b.disabled = !field.value;
 }
 field.oninput = () => { el('sample').value = ''; render(); };
-el('sample').onchange = () => {field.value = samples[el('sample').selectedIndex]; render();};
+el('sample').onchange = () => {field.value = samples[el('sample').selectedIndex]; field.rows = Math.max(2,field.value.split('\n').length); render();};
 el('sample').onchange();
 el('clear').onclick = () => {field.value = ''; field.oninput(); field.focus();};
 for(const button of document.querySelectorAll('[data-copy]')){

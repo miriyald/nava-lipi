@@ -1,4 +1,4 @@
-# Nava Lipi Writer 0.1 preview
+# Nava Lipi Writer 0.2 preview
 
 [Try Writer](https://miriyald.github.io/nava-lipi/writer/) · [Download the font](https://miriyald.github.io/nava-lipi/writer/NavaLipiWriter-Regular.ttf)
 
@@ -13,7 +13,15 @@ The original characters stay Roman for copying and searching. Use **Copy Telugu*
 1. Parse the shared Chandam-compatible RTS tokens in rts.js and shape individual vowel forms with HarfBuzz.
 2. Build composite glyphs for consonant pairs and selected longer clusters. Use Tiro's spacing classes to position consecutive syllables. Verify glyph components, offsets and advances against native shaping of the keyboard's Unicode output.
 3. Test the installable font in Chromium, publish the comparison page and automate the build.
-4. Pending field testing in Word, LibreOffice, macOS and mobile editors, more long clusters and real-world passages.
+4. Add 13 longer conjuncts from Chandam samples, handle explicit joining with ^ and carry Tiro spacing across subjoined marks. Verify the Writer preview in Chromium and DOCX rendering through LibreOfficeDev 26.8 headless on Linux. Microsoft Word, macOS and mobile editors remain untested.
+
+## Literature checks
+
+The optional test reads five files from [Chandam.Samples at c0f1206](https://github.com/miriyald/chandam/tree/c0f1206fc97cb3cfcf2b5ce4ae965c9e3e900181/Chandam.Samples). Pass that directory to the test after building Writer.
+
+    python writer/test_writer.py /path/to/chandam/Chandam.Samples
+
+The check extracts distinct runs of Telugu characters from Vemana, Sumati, Bhaskara, SriKalaHadteeswara and Kumara. It includes source metadata and fragments. It verifies each reading against the original Unicode text and compares glyph components, positions and advances with Tiro Telugu. At this revision, 4,184 strings passed. Eleven require explicit separators to disambiguate the Classic spelling. For example, type `an^ka` for అన్క and `anka` for అంక. Type `a_i` for అఇ and `ai` for ఐ. The normal offline build tests 51 focused examples as well as the generated cases.
 
 Writer requires OpenType ccmp support and consistent styling across a word. Selected longer conjuncts are listed in build_writer.py. Other long sequences can split into smaller groups. Text engines may separate punctuation, split runs or disable features. Control characters such as #, _, ^ and & are RTS instructions. The font does not distinguish English prose from RTS. Some spacing pairs can differ from native Telugu. Tests use a generated sample, including artificial inputs, and suppress diagnostic dotted circles on isolated marks.
 
