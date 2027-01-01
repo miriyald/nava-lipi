@@ -27,6 +27,7 @@ jobs:
           python build.py
           python test.py
           node rts_test.cjs
+          node writer/mixed_test.cjs
           python package_demo.py
           git diff --exit-code -- NavaLipi*-Italic.ttf Try-Nava-Lipi.html
           python -m pip install uharfbuzz==0.52.0
@@ -35,7 +36,7 @@ jobs:
           git diff --exit-code -- writer/NavaLipiWriter-Regular.ttf
           mkdir -p site/writer
           cp rts.js site/
-          cp writer/*.ttf writer/index.html writer/OFL.txt site/writer/
+          cp writer/*.ttf writer/index.html writer/mixed.js writer/OFL.txt site/writer/
           zip NavaLipiWriter.zip writer/NavaLipiWriter-Regular.ttf writer/OFL.txt writer/README.md
           cp Try-Nava-Lipi.html site/index.html
           cp NavaLipi*-Italic.ttf OFL.txt site/

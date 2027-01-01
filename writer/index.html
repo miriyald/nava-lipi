@@ -27,15 +27,27 @@ article{padding:16px 20px;border:1px solid #cecbbd;border-radius:12px;margin:12p
 footer{margin:22px 0;font-size:14px}
 .download{background:#a43c19;color:white;display:inline-block;padding:11px 16px;border-radius:8px;text-decoration:none;font-weight:600}
 @media(max-width:500px){section,article{padding:14px}button,select{font-size:14px}body{padding-top:18px}}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.controls label{font:600 15px system-ui;letter-spacing:normal;text-transform:none}
+.controls input{width:17px;height:17px;vertical-align:middle;accent-color:#a43c19}
+#tip,details{font-size:14px;margin:0 0 16px}
+details{border-left:3px solid #ad4e29;padding-left:12px}
+summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#preview{font-kerning:normal}
+#preview .literal{font-family:Tiro,serif}
 </style>
 <header><b>Nava Lipi &nbsp; / &nbsp; Writer</b><a href="../">Learn &amp; Reader</a></header>
 <h1>Type in RTS, see Telugu</h1>
 <p>Writer draws Telugu over Roman letters. Compare it with the actual Telugu text below, then copy the version you need.</p>
 <div class="line"><label for="source">Roman input</label>
 <div><select id="sample" aria-label="Examples">
-<option>Greeting</option><option>Family</option><option>Joined letters</option><option>Vowels</option><option>Vemana verse</option><option>Short story</option><option>RTS separators</option><option disabled value="">Examples</option>
+<option>Greeting</option><option>Family</option><option>Joined letters</option><option>Vowels</option><option>Vemana verse</option><option>Short story</option><option>RTS separators</option><option>Mixed message</option><option>Links &amp; email</option><option>Prices &amp; dates</option><option disabled value="">Examples</option>
 </select> <button id="clear">Clear</button></div></div>
 <textarea id="source" autocorrect="off" spellcheck="false" autocapitalize="none" rows="2" placeholder="Try amma, telugu or rAmuDu"></textarea>
+<div class="controls"><button id="keep">Keep English</button>
+<label><input id="easy" type="checkbox"> Easy spellings</label></div>
+<p id="tip">Select English words and choose Keep English, or type a backtick before each word. The playground protects links and email addresses automatically.</p>
+<details id="prepared" hidden><summary>View the exact text for the Writer font</summary><pre id="ready"></pre></details>
 <section><div class="line"><small>Writer font · RTS</small><button data-copy="preview">Copy RTS</button></div>
 <div id="preview"></div></section>
 <article><div class="line"><small>Telugu Unicode</small><button data-copy="unicode">Copy Telugu</button></div>
@@ -43,42 +55,84 @@ footer{margin:22px 0;font-size:14px}
 <div id="status" role="status"></div>
 <a class="download" href="NavaLipiWriter-Regular.ttf" download>Download Writer font</a>
 <footer>
-<p><strong>Writer 0.2 preview</strong> · Install the font, select RTS text in an OpenType editor and choose Nava Lipi Writer. Use a separate font for ordinary English. Rare long conjuncts and input split by formatting may render differently.</p>
+<p><strong>Writer 0.3 preview</strong> · Install the font, select RTS text in an OpenType editor and choose Nava Lipi Writer. Prefix each English word with a backtick, as in <code>&#96;New &#96;York</code>. A space resumes RTS. Use Copy RTS to include these markers when pasting into your editor. For long English passages, switch to your usual font. Rare long conjuncts and input split by formatting may render differently.</p>
+<p><strong>Easy spellings</strong> in this playground changes lowercase <code>shree</code> to <code>SrI</code>, <code>shri</code> to <code>Sri</code> and a final <code>m</code> after a vowel to <code>M</code>. Try <code>namaskaaram</code>. Turn it off for strict endings. The installed font needs explicit markers for links and addresses.</p>
 <p>Use <code>^</code> to keep a consonant explicit. Compare <code>anka → అంక</code> and <code>an^ka → అన్క</code>. Separate independent vowels with <code>_</code> as in <code>a_i → అఇ</code>.</p>
 <p>Use <code>aa</code> or <code>A</code> for ఆ, <code>ee</code> or <code>I</code> for ఈ and <code>oo</code> or <code>U</code> for ఊ. End consonants with <code>a</code> for the inherent vowel. Try <code>k → క్</code> and <code>ka → క</code>.</p>
 Created by Dileep Miriyala · Development assistance by Astra · Based on Tiro Telugu · <a href="OFL.txt">Font license</a> · <a href="https://github.com/miriyald/nava-lipi/tree/main/writer">Source</a>
 </footer>
 <script src="../rts.js"></script>
+<script src="mixed.js"></script>
 <script>
 const el = id => document.getElementById(id);
 const samples = ['namaskAraM! nA pEru sIta.', 'amma nAku katha cheppiMdi.', 'amma SrI strI kRshNa lakshmi vidyArthi', 'ka kA ki kI ku kU kR ke kE kai ko kO kau k',
   'gaMgigOvu pAlu gariTaDainanu chAlu\nkaDiveDaina nEla kharamupAlu\nbhaktikalugu kUDu paTTeDainanujAlu\nviSvadAbhirAma vinura vEma',
   'oka chinna pakshi nEla mIda paDiMdi.\nsIta dAniki nILLu ichchiMdi.\npakshi maLLI egiriMdi.',
-  'anka  an^ka\nai  a_i\nka  k^'
+  'anka  an^ka\nai  a_i\nka  k^',
+  'namaskAraM `Dileep!\n`New `York elA uMdi?',
+  'mAku rAyaMDi: hello@example.org\nchUDaMDi: https://example.org/path_a?id=2&lang=te',
+  'pustakaM dhara ₹250.50.\nsamayaM: 10:30, 12-08-2026.'
 ];
 const field = el('source');
 function render(){
-  el('preview').textContent = field.value;
-  el('unicode').textContent = fromRTS(field.value);
+  const {rts, unicode} = prepareWriter(field.value, el('easy').checked);
+  // A browser can restart a shaping run at a line wrap. Keep literal
+  // fragments in Tiro so every line of a long address stays Latin.
+  const parts = document.createDocumentFragment();
+  for (const token of rts.split(/(`\S*)/u)) {
+    if (!token.startsWith(escapeKey)) {
+      parts.append(token);
+      continue;
+    }
+    const span = document.createElement('span');
+    span.className = 'literal';
+    span.textContent = token.replaceAll(escapeKey,'');
+    parts.append(span);
+  }
+  el('preview').replaceChildren(parts);
+  el('unicode').textContent = unicode;
+  el('ready').textContent = rts;
+  el('prepared').hidden = rts===field.value;
   el('status').textContent = '';
   for(const b of document.querySelectorAll('[data-copy]')) b.disabled = !field.value;
 }
+el('easy').onchange = () => {
+  render();
+  el('tip').textContent = el('easy').checked
+    ? 'Try namaskaaram or shree. Copy RTS includes the adjusted spellings. Keep English protects names.'
+    : standardTip;
+};
+const standardTip = el('tip').textContent;
+el('keep').onclick = () => {
+  let start = field.selectionStart, end = field.selectionEnd;
+  while(start && !/\s/.test(field.value[start-1])) start--;
+  while(end<field.value.length && !/\s/.test(field.value[end])) end++;
+  const selected = field.value.slice(start,end);
+  field.setRangeText(selected.trim() ? protectWords(selected) : escapeKey,start,end,'end');
+  field.focus();
+  field.oninput();
+};
 field.oninput = () => { el('sample').value = ''; render(); };
 el('sample').onchange = () => {field.value = samples[el('sample').selectedIndex]; field.rows = Math.max(2,field.value.split('\n').length); render();};
 el('sample').onchange();
 el('clear').onclick = () => {field.value = ''; field.oninput(); field.focus();};
 for(const button of document.querySelectorAll('[data-copy]')){
   button.onclick = async () => {
-    const target = el(button.dataset.copy);
+    const isRTS = button.dataset.copy==='preview';
+    const target = el(isRTS ? 'ready' : 'unicode');
     try {
       await navigator.clipboard.writeText(target.textContent);
-      el('status').textContent = target.id==='preview' ? 'Roman text copied.' : 'Telugu Unicode copied.';
+      el('status').textContent = isRTS ? 'Writer-ready RTS copied.' : 'Telugu Unicode copied.';
     } catch {
+      if (isRTS) {
+        el('prepared').hidden = false;
+        el('prepared').open = true;
+      }
       getSelection().selectAllChildren(target);
       el('status').textContent = 'Text selected. Use Ctrl+C, ⌘C or your device’s Copy command.';
     }
   };
 }
-document.fonts.load('38px Writer').catch(()=>el('preview').replaceWith('Writer could not load. Please reload the page.'));
+document.fonts.load('38px Writer').catch(()=>el('status').textContent='Writer could not load. Please reload the page.');
 </script>
 </html>

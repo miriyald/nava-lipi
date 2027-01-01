@@ -100,3 +100,20 @@ for roman, original, actual in zip(inputs, expected, decoded, strict=True):
     assert original == actual, (roman,original,actual)
     check(roman,original)
 print(len(words),'literature and spelling comparisons passed')
+
+# Check literal ASCII by glyph identity, including across word boundaries.
+cmap = font.getBestCmap()
+def ids(text):
+    return [g for g,x,y in writer.shape(text,'Latn')[1]]
+
+def literal(text):
+    return [font.getGlyphID(cmap[ord(ch)]) for ch in text]
+
+for text in ('Dileep','OpenAI','R&D','A_B','#Telugu','info+1@example.org',
+             'https://example.com/a_2?q=1&lang=te','2026-08-12','₹2,500.00',
+             '€25.50','“Hello!”','£30','USD$20'):
+    assert ids('`'+text)==literal(text),text
+    assert ids('amma `'+text+' telugu')==ids('amma')+literal(' '+text+' ')+ids('telugu'),text
+for text in ('₹1,250.50','£50','€2','₹99 — 25%','&','#42','12:30','3+4=7'):
+    assert ids(text)==literal(text),text
+print('Mixed Latin, punctuation and currency checks passed')

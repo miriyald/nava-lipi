@@ -49,15 +49,15 @@ def rename(font):
     name = font['name']
     name.names = [r for r in name.names if r.nameID in (0,13,14)]
     for key, value in {
-        1:'Nava Lipi Writer', 2:'Regular', 3:'0.200;NVAL;NavaLipiWriter-Regular',
-        4:'Nava Lipi Writer Regular', 5:'Version 0.200', 6:'NavaLipiWriter-Regular',
+        1:'Nava Lipi Writer', 2:'Regular', 3:'0.300;NVAL;NavaLipiWriter-Regular',
+        4:'Nava Lipi Writer Regular', 5:'Version 0.300', 6:'NavaLipiWriter-Regular',
         8:'Nava Lipi', 9:'Dileep Miriyala',
         10:'RTS display font by Dileep Miriyala with development assistance from Astra. '
            'Tiro Telugu outlines by John Hudson and Fiona Ross.',
         11:'https://github.com/miriyald/nava-lipi'
     }.items():
         name.setName(value,key,3,1,0x409)
-    font['head'].fontRevision = 0.2
+    font['head'].fontRevision = 0.3
     font['OS/2'].achVendID = 'NVAL'
 
 
@@ -144,8 +144,9 @@ def build():
     for table in ('GSUB','GDEF','GPOS'):
         del font[table]
     # Keep the component outlines private. Native Telugu runs use system fallback.
+    punctuation = set(map(ord,'₹€£¥¢©®°–—…‘’“”•×÷'))
     for table in font['cmap'].tables:
-        table.cmap = {u:g for u,g in table.cmap.items() if 32 <= u <= 126}
+        table.cmap = {u:g for u,g in table.cmap.items() if 32 <= u <= 126 or u in punctuation}
     cmap = font.getBestCmap()
     glyphs = font['glyf']
     rendered = {}
@@ -198,6 +199,29 @@ def build():
     rules = ['languagesystem DFLT dflt;', 'languagesystem latn dflt;', 'feature ccmp {']
     def lookup(label, lines):
         rules.extend([f'lookup {label} useExtension {{', *lines, f'}} {label};'])
+    # A backtick protects a non-space run. Carry the state in private
+    # glyphs, then restore Latin glyphs after all the Telugu substitutions.
+    marker = cmap[ord('`')]
+    originals = sorted({g for u,g in cmap.items() if u != 32} - {marker})
+    protected = []
+    for i, original in enumerate(originals):
+        alias = 'literal'+str(i)
+        glyphs[alias] = TTGlyphPen(glyphs).glyph()
+        font['hmtx'][alias] = font['hmtx'][original]
+        protected.append(alias)
+    rules += ['@printable = ['+' '.join(originals)+'];',
+              '@literal = ['+' '.join(protected)+'];']
+    lookup('Escape', [f"sub {marker} @printable' by @literal;",
+                      "sub @literal @printable' by @literal;"])
+    # At a word boundary, preserve punctuation that is otherwise an RTS
+    # separator. Use a separate lookup so it cannot start a literal word.
+    punctuation_rules = []
+    for ch in '#&^_':
+        name = cmap[ord(ch)]
+        alias = protected[originals.index(name)]
+        punctuation_rules.extend([f"ignore sub @printable {name}';",
+                                  f"sub {name}' by {alias};"])
+    lookup('Punctuation', punctuation_rules)
     lookup('Multi',multi)
     lookup('Single',single)
     expanded = []
@@ -226,8 +250,9 @@ def build():
     rules.append("@closed = ["+' '.join(onsets.values())+"];")
     rules.append("@open = ["+' '.join(draw(c) for c in onsets)+"];")
     lookup('BeforeMark', [f"sub @closed' [{' '.join(sorted(marks))}] by @open;"])
+    lookup('Restore', ["sub @literal by @printable;"])
     # Consume controls after syllable formation so spacing can cross them.
-    lookup('Cleanup', [f"sub {draw('')} by NULL;", "sub separator by NULL;"])
+    lookup('Cleanup', [f"sub {marker} by NULL;", f"sub {draw('')} by NULL;", "sub separator by NULL;"])
     rules.append('} ccmp;')
     # Create a Latin kerning feature, then install the remapped class pairs.
     rules.append('feature kern { pos A V -1; } kern;')
