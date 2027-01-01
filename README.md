@@ -20,7 +20,7 @@ Easy simplifies long vowels to aa, ee and oo, merges శ and ష as sh and uses 
 
 In Learn, Roman hints appear above Telugu words. Choose Classic, Easy or Phonetic to change the hints. Turn on **Hide hints**, then tap a word or focus it and press Enter to reveal just that reading. Roman only restores the original single-script view. Learn is a page feature. The three downloadable fonts remain at 0.2.
 
-**RTS typing** starts off for native keyboards. Turn it on with an English keyboard and type `amma`, `telugu` or `namaskAraM`. The box holds real Telugu Unicode. Backspace revises the active RTS word. Moving the cursor ends that word. Native keyboard composition is left to the operating system.
+**RTS typing** is on by default. Switch it off for a native keyboard. With RTS on, use an English keyboard to type `amma`, `telugu` or `namaskAraM`. The box holds real Telugu Unicode. Backspace revises the active RTS word. Moving the cursor ends that word. Native keyboard composition is left to the operating system.
 
 Paste inserts plain text at the cursor or replaces the selection. To transliterate pasted Roman text, select the RTS portion and use **Chandam RTS guide → Convert RTS to Telugu**. Without a selection the whole box is converted, including English words. Clear empties the box and Undo restores it. Text processing runs locally.
 

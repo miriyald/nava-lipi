@@ -122,12 +122,16 @@ el('convert').onclick = () => {
   remember();
   replace(fromRTS(source.value.slice(start,end)),start,end);
 };
-el('rts').onchange = () => {
-  resetWord();
+function syncKeyboard() {
   const on = el('rts').checked;
   el('typing').textContent = on ? 'Type amma → అమ్మ or telugu → తెలుగు. Paste keeps the original text.' :
     'Use your keyboard or paste text. Turn on RTS to type Telugu with English letters.';
   source.lang = on ? 'en' : 'te';
+}
+syncKeyboard();
+el('rts').onchange = () => {
+  resetWord();
+  syncKeyboard();
   source.focus();
 };
 source.onpointerdown = resetWord;

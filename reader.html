@@ -53,13 +53,13 @@ details p{margin:8px 0}
 <h1>Learn to read Telugu</h1>
 <p>Type or paste a passage. Follow the Roman hints, then try reading without them.</p>
 <nav><label for="source">Telugu text</label><select id="sample" aria-label="Sample passages"><option value="0">At home</option><option value="1">Vowel signs</option><option value="2">Consonant clusters</option><option value="3">Mixed languages</option><option value="" disabled>Choose a sample</option></select></nav>
-<div class="tools"><label class="toggle"><input id="rts" type="checkbox" role="switch">RTS typing</label>
+<div class="tools"><label class="toggle"><input id="rts" type="checkbox" role="switch" autocomplete="off" checked>RTS typing</label>
 <div class="actions"><button id="paste">Paste</button><button id="clear">Clear</button><button id="undo" hidden>Undo</button></div></div>
-<p id="typing">Use your keyboard or paste text. Turn on RTS to type Telugu with English letters.</p>
+<p id="typing"></p>
 <textarea lang="te" id="source" rows="2" spellcheck="false" autocomplete="off" autocapitalize="none" autocorrect="off" aria-describedby="typing" placeholder="Type or paste here"></textarea>
 <div id="raw"></div><div role="status" id="message"></div>
 <details><summary>Chandam RTS guide &amp; pasted RTS</summary>
-<p>Turn on RTS typing and use an English keyboard. A consonant needs a vowel. Try <code>k → క్</code>, <code>ka → క</code>, <code>kaa → కా</code>, <code>ki → కి</code> or <code>kra → క్ర</code>.</p>
+<p>RTS starts on. Use an English keyboard or switch RTS off for native input. A consonant needs a vowel. Try <code>k → క్</code>, <code>ka → క</code>, <code>kaa → కా</code>, <code>ki → కి</code> or <code>kra → క్ర</code>.</p>
 <p>Use <code>aa / A</code> for ఆ, <code>ee / I</code> for ఈ and <code>oo / U</code> for ఊ. Compare <code>ta → త</code> with <code>Ta → ట</code>. Try <code>rAmuDu</code> or <code>namaskAraM</code>.</p>
 <p>To convert pasted RTS, select a passage below the typing controls or leave it unselected to convert the whole box. English words in the selection will also change.</p>
 <button id="convert">Convert RTS to Telugu</button> · <a href="https://github.com/miriyald/chandam/tree/beta/Chandam.Wasm/Client/src/transliteration">Chandam reference</a>

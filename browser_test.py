@@ -32,7 +32,9 @@ with sync_playwright() as p:
         assert result.value.path().read_bytes() == Path(filename).read_bytes()
     source = page.locator('#source')
     page.click('#clear')
-    page.check('#rts')
+    assert page.is_checked('#rts')
+    assert source.get_attribute('lang') == 'en'
+    assert 'amma' in page.inner_text('#typing')
     page.keyboard.type('amma telugu namaskAraM SrI manchi rAmuDu')
     assert source.input_value() == 'అమ్మ తెలుగు నమస్కారం శ్రీ మంచి రాముడు', source.input_value()
     page.keyboard.press('Backspace')
